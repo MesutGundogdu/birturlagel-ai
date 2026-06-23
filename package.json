@@ -1,0 +1,14 @@
+{
+  "name": "birturlagel-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BirTurlaGel AI — yapay zekâ otel eşleştirme (uygunluk + güven skoru + fiyat zekâsı). Statik site + Netlify Function ile gerçek Claude.",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.40.0"
+  }
+}

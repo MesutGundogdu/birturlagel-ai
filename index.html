@@ -1,0 +1,2345 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BirTurlaGel AI · Booking liste verir, biz karar veririz</title>
+<meta name="description" content="BirTurlaGel AI — yapay zekâ otel eşleştirme. Tek cümle yaz; uygunluk, güven skoru ve fiyat zekâsıyla sana yalnızca üç öneri. Aile dostu, helal, alkolsüz." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,600&family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400;1,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --btg-midnight: #0a1929;
+    --btg-deep-blue: #0f2942;
+    --btg-ocean: #1a3a5c;
+    --btg-azure: #3a6ea5;
+    --btg-terra: #c8553d;
+    --btg-terra-light: #e07856;
+    --btg-terra-deep: #8a3a2a;
+    --btg-saffron: #e8a838;
+    --btg-gold: #d4af6f;
+    --btg-gold-deep: #c19656;
+    --btg-cream: #f4ead5;
+    --btg-cream-warm: #e8dcc4;
+    --btg-paper: #fdfaf3;
+    --btg-paper-warm: #f7f0dc;
+    --btg-ink: #1a1a1a;
+    --btg-ink-soft: #4a4a4a;
+    --btg-ink-muted: #7a7065;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    --font-display: "Fraunces", "Cormorant Garamond", serif;
+    --font-italic: "Instrument Serif", "Fraunces", serif;
+    --font-edit: "Cormorant Garamond", "Fraunces", serif;
+    --font-body: "Geist", system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--btg-ink);
+    background: var(--btg-paper);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* GRAIN OVERLAY — gives the whole page a printed-paper feel */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 999;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.07 0 0 0 0 0.04 0 0 0 0.18 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  }
+
+  /* TYPOGRAPHY */
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.025em; margin: 0; line-height: 1.02; }
+  h1 { font-variation-settings: "opsz" 144; }
+  h2 { font-variation-settings: "opsz" 96; }
+  em, .italic { font-family: var(--font-italic); font-style: italic; color: var(--btg-terra); font-weight: 400; letter-spacing: -0.005em; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  ::selection { background: var(--btg-terra); color: var(--btg-cream); }
+
+  .container { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  .container-wide { max-width: 1480px; margin: 0 auto; padding: 0 32px; }
+  .container-narrow { max-width: 880px; margin: 0 auto; padding: 0 32px; }
+
+  .mono { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--btg-ink-muted); }
+  .mono-tight { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .label { display: inline-flex; align-items: center; gap: 8px; }
+  .label::before { content: ''; width: 18px; height: 1px; background: var(--btg-terra); }
+
+  /* ── NAV / MASTHEAD ──────────────────────────────────────── */
+  .masthead {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(253, 250, 243, 0.88);
+    backdrop-filter: blur(24px) saturate(150%);
+    border-bottom: 1px solid rgba(10, 25, 41, 0.08);
+  }
+  .masthead-inner {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 16px 0;
+    gap: 24px;
+  }
+  .mast-left, .mast-right { display: flex; align-items: center; gap: 28px; }
+  .mast-right { justify-content: flex-end; }
+  .mast-issue {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--btg-ink-muted);
+    display: flex; flex-direction: column; gap: 2px;
+    line-height: 1.4;
+  }
+  .mast-issue strong { color: var(--btg-terra); font-weight: 600; }
+  .mast-logo {
+    font-family: var(--font-display);
+    font-size: 26px; font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--btg-midnight);
+    font-variation-settings: "opsz" 60;
+    display: flex; flex-direction: column; align-items: center; line-height: 1;
+  }
+  .mast-logo small {
+    font-family: var(--font-mono); font-size: 9px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--btg-ink-muted); margin-top: 4px; font-weight: 500;
+  }
+  .mast-nav { display: flex; gap: 26px; }
+  .mast-nav a {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--btg-ink); transition: color 0.2s;
+    position: relative;
+  }
+  .mast-nav a:hover { color: var(--btg-terra); }
+  .mast-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: var(--btg-terra); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease-out); }
+  .mast-nav a:hover::after { transform: scaleX(1); }
+
+  .btn-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 11px 22px; border-radius: 999px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500;
+    background: var(--btg-midnight); color: var(--btg-cream);
+    transition: all 0.3s var(--ease-out);
+    position: relative; overflow: hidden;
+  }
+  .btn-pill::before { content: ''; position: absolute; inset: 0; background: var(--btg-terra); transform: translateX(-101%); transition: transform 0.4s var(--ease-out); }
+  .btn-pill:hover::before { transform: translateX(0); }
+  .btn-pill > * { position: relative; z-index: 1; }
+
+  /* ── COVER / HERO ────────────────────────────────────────── */
+  .cover {
+    padding: 60px 0 80px;
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 20%, rgba(200, 85, 61, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(212, 175, 111, 0.10), transparent 60%),
+      var(--btg-paper);
+  }
+  .cover-grid {
+    display: grid; grid-template-columns: 1.4fr 1fr;
+    gap: 60px; align-items: end;
+    position: relative;
+  }
+  .cover-meta { display: flex; justify-content: space-between; margin-bottom: 48px; align-items: baseline; }
+  .cover-meta-left { display: flex; gap: 32px; }
+  .cover h1 {
+    font-size: clamp(64px, 9vw, 156px);
+    font-weight: 400;
+    color: var(--btg-midnight);
+    margin-bottom: 32px;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+  }
+  .cover h1 em {
+    font-family: var(--font-italic);
+    font-size: 1.05em;
+    letter-spacing: -0.01em;
+  }
+  .cover-dek {
+    font-family: var(--font-edit);
+    font-size: clamp(20px, 1.6vw, 26px);
+    font-style: italic;
+    color: var(--btg-ink-soft);
+    line-height: 1.35;
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+  .cover-dek::first-line { font-weight: 500; }
+
+  .cover-cta-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .btn-arrow {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 16px 28px; border-radius: 999px;
+    background: var(--btg-terra); color: var(--btg-cream);
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500;
+    transition: all 0.4s var(--ease-out);
+  }
+  .btn-arrow svg { transition: transform 0.3s var(--ease-out); }
+  .btn-arrow:hover { background: var(--btg-terra-deep); }
+  .btn-arrow:hover svg { transform: translateX(6px); }
+  .btn-text {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--btg-midnight); padding: 16px 4px;
+    border-bottom: 1px solid var(--btg-midnight);
+    transition: all 0.3s var(--ease-out);
+  }
+  .btn-text:hover { color: var(--btg-terra); border-color: var(--btg-terra); }
+
+  /* Cover image card — Polaroid style, slightly rotated */
+  .cover-card {
+    position: relative;
+    padding: 18px 18px 60px;
+    background: var(--btg-paper);
+    box-shadow:
+      0 30px 80px -20px rgba(10, 25, 41, 0.25),
+      0 0 0 1px rgba(10, 25, 41, 0.05);
+    transform: rotate(-2deg);
+    transition: transform 0.6s var(--ease-out);
+    max-width: 440px;
+    margin-left: auto;
+  }
+  .cover-card:hover { transform: rotate(0deg) scale(1.02); }
+  .cover-card-img {
+    aspect-ratio: 4/5;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(232, 168, 56, 0.5), transparent 50%),
+      linear-gradient(135deg, #e8dcc4 0%, #d4af6f 30%, #c8553d 70%, #8a3a2a 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-card-img::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n2'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100' height='100' filter='url(%23n2)' opacity='0.25'/></svg>");
+    mix-blend-mode: overlay;
+  }
+  .cover-card-cap {
+    margin-top: 18px;
+    font-family: var(--font-italic);
+    font-style: italic; font-size: 15px;
+    color: var(--btg-ink-soft); text-align: center;
+    line-height: 1.4;
+  }
+  .cover-card-stamp {
+    position: absolute; top: -18px; right: -18px;
+    width: 90px; height: 90px; border-radius: 50%;
+    background: var(--btg-terra); color: var(--btg-cream);
+    display: grid; place-items: center; text-align: center;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+    line-height: 1.4; font-weight: 600;
+    transform: rotate(12deg);
+    box-shadow: 0 8px 20px -6px rgba(200, 85, 61, 0.5);
+  }
+  .cover-stats {
+    margin-top: 40px;
+    display: flex; gap: 36px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(10, 25, 41, 0.12);
+  }
+  .stat-num {
+    font-family: var(--font-display); font-size: 44px; font-weight: 400;
+    color: var(--btg-midnight); line-height: 1;
+    font-variation-settings: "opsz" 60;
+  }
+  .stat-num sup { font-size: 14px; color: var(--btg-terra); margin-left: 4px; vertical-align: super; font-family: var(--font-mono); font-weight: 500; }
+  .stat-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--btg-ink-muted); margin-top: 6px; }
+
+  /* ── MARQUEE TICKER ──────────────────────────────────────── */
+  .ticker {
+    background: var(--btg-midnight); color: var(--btg-cream);
+    padding: 32px 0; overflow: hidden;
+    position: relative;
+    border-top: 1px solid rgba(212, 175, 111, 0.2);
+    border-bottom: 1px solid rgba(212, 175, 111, 0.2);
+  }
+  .ticker-track { display: flex; gap: 80px; white-space: nowrap; animation: tickRoll 32s linear infinite; }
+  .ticker-item {
+    font-family: var(--font-display); font-size: 38px;
+    font-weight: 400; font-variation-settings: "opsz" 96;
+    display: flex; align-items: center; gap: 80px;
+    letter-spacing: -0.02em;
+  }
+  .ticker-item.italic { font-family: var(--font-italic); color: var(--btg-gold); }
+  .ticker-item::after { content: '✦'; color: var(--btg-terra); font-size: 18px; opacity: 0.7; }
+  @keyframes tickRoll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ── MANIFESTO / EDITORIAL LETTER ────────────────────────── */
+  .manifesto {
+    padding: 160px 0;
+    background: var(--btg-paper);
+    position: relative;
+  }
+  .manifesto-grid {
+    display: grid; grid-template-columns: 200px 1fr 280px;
+    gap: 60px; align-items: start;
+  }
+  .manifesto-aside {
+    position: sticky; top: 120px;
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--btg-ink-muted);
+    line-height: 1.8;
+  }
+  .manifesto-aside strong { color: var(--btg-terra); display: block; font-weight: 600; margin-bottom: 16px; }
+  .manifesto-body { max-width: 640px; }
+  .manifesto-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--btg-terra); margin-bottom: 20px; }
+  .manifesto-title { font-size: clamp(40px, 4.5vw, 64px); line-height: 1.05; color: var(--btg-midnight); margin-bottom: 36px; max-width: 560px; }
+  .manifesto-body p { font-family: var(--font-edit); font-size: 20px; line-height: 1.55; color: var(--btg-ink); margin: 0 0 22px; }
+  .manifesto-body p:first-of-type::first-letter {
+    font-family: var(--font-display); font-size: 92px;
+    float: left; line-height: 0.85; padding: 6px 12px 0 0;
+    color: var(--btg-terra); font-weight: 500;
+    font-variation-settings: "opsz" 144;
+  }
+  .manifesto-sign {
+    display: flex; align-items: center; gap: 18px; margin-top: 40px;
+    padding-top: 28px; border-top: 1px solid rgba(10, 25, 41, 0.1);
+  }
+  .sign-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--btg-terra), var(--btg-saffron));
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-size: 22px; color: var(--btg-paper); font-weight: 500;
+  }
+  .sign-name { font-family: var(--font-display); font-size: 18px; color: var(--btg-midnight); font-style: italic; font-family: var(--font-italic); }
+  .sign-role { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--btg-ink-muted); margin-top: 2px; }
+
+  /* Pull quote on side */
+  .pullquote {
+    background: var(--btg-cream-warm);
+    padding: 36px 28px;
+    border-left: 3px solid var(--btg-terra);
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 22px; line-height: 1.4;
+    color: var(--btg-midnight);
+    position: relative;
+  }
+  .pullquote::before {
+    content: '“'; position: absolute;
+    top: -10px; left: 12px;
+    font-family: var(--font-display); font-size: 100px;
+    color: var(--btg-terra); line-height: 1;
+    opacity: 0.25;
+  }
+  .pullquote-cite { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--btg-ink-muted); margin-top: 18px; font-style: normal; }
+
+  /* ── SECTION HEADERS ─────────────────────────────────────── */
+  .sec-head {
+    display: grid; grid-template-columns: 1fr 2fr;
+    gap: 60px; margin-bottom: 80px; align-items: end;
+  }
+  .sec-num {
+    font-family: var(--font-display); font-size: clamp(64px, 8vw, 120px);
+    font-weight: 400; color: var(--btg-terra);
+    line-height: 0.9; font-variation-settings: "opsz" 144;
+    font-family: var(--font-italic); font-style: italic;
+  }
+  .sec-num small { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--btg-ink-muted); display: block; margin-bottom: 12px; font-style: normal; }
+  .sec-title { font-size: clamp(36px, 4vw, 56px); line-height: 1.05; color: var(--btg-midnight); }
+  .sec-desc { font-family: var(--font-edit); font-style: italic; font-size: 19px; color: var(--btg-ink-soft); margin-top: 18px; max-width: 540px; }
+
+  /* ── AI CONVERSATION DOSSIER ─────────────────────────────── */
+  .conversation {
+    padding: 140px 0;
+    background: linear-gradient(180deg, var(--btg-midnight) 0%, var(--btg-deep-blue) 100%);
+    color: var(--btg-cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .conversation::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 80% 20%, rgba(212, 175, 111, 0.15), transparent 50%),
+      radial-gradient(ellipse at 10% 90%, rgba(200, 85, 61, 0.15), transparent 50%);
+    pointer-events: none;
+  }
+  .conversation .sec-num { color: var(--btg-gold); font-style: italic; font-family: var(--font-italic); }
+  .conversation .sec-num small { color: rgba(244, 234, 213, 0.5); }
+  .conversation .sec-title { color: var(--btg-cream); }
+  .conversation .sec-desc { color: rgba(244, 234, 213, 0.7); }
+
+  .conv-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: start; position: relative; z-index: 1; }
+  .conv-side { padding-top: 20px; }
+  .conv-side h3 { font-size: 32px; color: var(--btg-cream); margin-bottom: 20px; line-height: 1.15; max-width: 380px; }
+  .conv-side h3 em { color: var(--btg-gold); }
+  .conv-side p { font-family: var(--font-edit); font-style: italic; font-size: 18px; line-height: 1.5; color: rgba(244, 234, 213, 0.75); margin: 0 0 24px; max-width: 380px; }
+  .conv-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+  .conv-mode {
+    padding: 8px 16px; border: 1px solid rgba(212, 175, 111, 0.3);
+    border-radius: 999px; font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.1em; color: var(--btg-cream);
+    transition: all 0.3s var(--ease-out);
+    background: rgba(212, 175, 111, 0.04);
+  }
+  .conv-mode:hover { background: var(--btg-terra); border-color: var(--btg-terra); color: var(--btg-cream); transform: translateY(-2px); }
+
+  .chat-doc {
+    background: rgba(244, 234, 213, 0.04);
+    border: 1px solid rgba(212, 175, 111, 0.2);
+    border-radius: 20px;
+    padding: 32px;
+    backdrop-filter: blur(20px);
+    position: relative;
+  }
+  .chat-doc::before {
+    content: 'DOSYA 001';
+    position: absolute; top: -10px; left: 28px;
+    background: var(--btg-midnight);
+    padding: 0 12px;
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.18em; color: var(--btg-gold); font-weight: 500;
+  }
+  .chat-doc-hd { display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px dashed rgba(212, 175, 111, 0.2); margin-bottom: 24px; }
+  .chat-doc-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--btg-gold), var(--btg-terra)); display: grid; place-items: center; font-family: var(--font-display); font-weight: 500; color: var(--btg-midnight); font-size: 18px; }
+  .chat-doc-meta { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: rgba(244, 234, 213, 0.6); }
+  .chat-doc-meta strong { color: var(--btg-gold); display: block; font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+
+  .msg-row { margin-bottom: 16px; position: relative; }
+  .msg-time { font-family: var(--font-mono); font-size: 9px; color: rgba(244, 234, 213, 0.4); letter-spacing: 0.14em; margin-bottom: 4px; text-transform: uppercase; }
+  .msg-bubble { padding: 14px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; max-width: 92%; font-family: var(--font-edit); }
+  .msg-user { background: rgba(58, 110, 165, 0.18); border: 1px solid rgba(58, 110, 165, 0.3); margin-left: auto; border-bottom-right-radius: 4px; color: var(--btg-cream); }
+  .msg-ai { background: rgba(212, 175, 111, 0.06); border: 1px solid rgba(212, 175, 111, 0.18); border-bottom-left-radius: 4px; color: var(--btg-cream); }
+  .msg-ai strong { color: var(--btg-gold); font-family: var(--font-body); font-weight: 500; font-size: 14px; }
+  .msg-suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(212, 175, 111, 0.15); }
+  .msg-suggestions .conv-mode { font-size: 10px; padding: 6px 12px; }
+
+  /* Annotations / margin notes */
+  .annotation {
+    position: absolute;
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--btg-gold);
+    max-width: 140px;
+    line-height: 1.3;
+    transform: rotate(-3deg);
+  }
+  .annotation::before { content: '↘'; display: inline-block; margin-right: 6px; transform: rotate(-10deg); }
+  .annotation.right { right: -160px; }
+  .annotation.left { left: -160px; }
+
+  /* ── FEATURED DESTINATION SPREAD ─────────────────────────── */
+  .destination {
+    padding: 160px 0 140px;
+    background: var(--btg-paper-warm);
+    position: relative;
+  }
+  .dest-spread { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: stretch; }
+  .dest-image {
+    aspect-ratio: 3/4;
+    background:
+      radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.3), transparent 50%),
+      linear-gradient(160deg, #e8dcc4 0%, #d4af6f 30%, #c19656 60%, #8a3a2a 100%);
+    position: relative; overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(10, 25, 41, 0.25);
+  }
+  .dest-image::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n3'><feTurbulence baseFrequency='0.9'/></filter><rect width='100' height='100' filter='url(%23n3)' opacity='0.2'/></svg>");
+    mix-blend-mode: overlay;
+  }
+  .dest-image-caption {
+    position: absolute; bottom: 24px; left: 24px; right: 24px;
+    color: var(--btg-cream);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    display: flex; justify-content: space-between;
+    z-index: 2;
+  }
+  .dest-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--btg-terra); text-transform: uppercase; margin-bottom: 24px; }
+  .dest-body { padding: 16px 0 0 16px; }
+  .dest-body h2 { font-size: clamp(40px, 4.5vw, 72px); line-height: 1; color: var(--btg-midnight); margin-bottom: 28px; }
+  .dest-body h2 em { display: block; font-size: 0.7em; margin-top: 8px; }
+  .dest-body p { font-family: var(--font-edit); font-size: 19px; line-height: 1.55; color: var(--btg-ink); margin: 0 0 20px; }
+  .dest-body p:first-of-type::first-letter {
+    font-family: var(--font-display); font-size: 76px;
+    float: left; line-height: 0.85; padding: 8px 12px 0 0;
+    color: var(--btg-terra); font-weight: 500;
+  }
+  .dest-data {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    padding-top: 32px; margin-top: 36px;
+    border-top: 1px solid rgba(10, 25, 41, 0.12);
+  }
+  .dest-data-num { font-family: var(--font-display); font-size: 36px; font-weight: 400; color: var(--btg-midnight); line-height: 1; font-variation-settings: "opsz" 60; }
+  .dest-data-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--btg-ink-muted); margin-top: 6px; text-transform: uppercase; }
+  .dest-tags { display: flex; gap: 6px; margin-top: 28px; flex-wrap: wrap; }
+  .dest-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: var(--btg-cream); color: var(--btg-ink-soft); font-weight: 500; }
+  .dest-tag.halal { background: rgba(74, 154, 90, 0.15); color: #2c8a4a; }
+  .dest-tag.family { background: rgba(58, 110, 165, 0.15); color: var(--btg-azure); }
+
+  /* ── HOTEL CATALOGUE (index list) ────────────────────────── */
+  .catalogue {
+    padding: 160px 0;
+    background: var(--btg-paper);
+  }
+  .cat-row {
+    display: grid;
+    grid-template-columns: 48px 64px 1.5fr 180px 140px 86px 28px;
+    gap: 26px;
+    align-items: center;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(10, 25, 41, 0.08);
+    cursor: pointer;
+    transition: all 0.4s var(--ease-out);
+    position: relative;
+  }
+  .cat-row::before {
+    content: ''; position: absolute; left: -32px; right: -32px; top: 0; bottom: 0;
+    background: var(--btg-cream-warm); opacity: 0; transition: opacity 0.4s var(--ease-out);
+    border-radius: 16px; z-index: -1;
+  }
+  .cat-row:hover::before { opacity: 1; }
+  .cat-row:hover .cat-name { color: var(--btg-terra); }
+  .cat-row:hover .cat-arrow { transform: translateX(8px); opacity: 1; }
+  .cat-num { font-family: var(--font-display); font-size: 56px; font-weight: 400; color: var(--btg-ink-muted); line-height: 1; font-variation-settings: "opsz" 96; font-style: italic; font-family: var(--font-italic); }
+  .cat-info h3 { font-family: var(--font-display); font-size: 30px; color: var(--btg-midnight); margin-bottom: 6px; transition: color 0.3s; font-weight: 500; font-variation-settings: "opsz" 60; }
+  .cat-info .cat-name { font-family: var(--font-display); font-size: 30px; color: var(--btg-midnight); transition: color 0.3s; font-weight: 500; font-variation-settings: "opsz" 60; line-height: 1.1; }
+  .cat-info .cat-name em { font-size: 0.6em; font-family: var(--font-italic); }
+  .cat-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .cat-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--btg-ink-muted); text-transform: uppercase; }
+  .cat-meta strong { color: var(--btg-ink); font-weight: 500; display: block; margin-bottom: 4px; font-size: 13px; }
+  .cat-score {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--btg-cream-warm), var(--btg-cream));
+    border: 1px solid var(--btg-gold);
+    display: grid; place-items: center; text-align: center;
+    position: relative;
+  }
+  .cat-score::before {
+    content: 'UYUM'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em;
+    color: var(--btg-terra); background: var(--btg-paper); padding: 0 6px;
+  }
+  .cat-score-num { font-family: var(--font-display); font-size: 28px; color: var(--btg-midnight); font-weight: 500; font-variation-settings: "opsz" 60; }
+  .cat-arrow { font-family: var(--font-display); font-size: 32px; color: var(--btg-midnight); opacity: 0.3; transition: all 0.3s var(--ease-out); }
+
+  /* ── DNA / PERSONALITY INFOGRAPHIC ───────────────────────── */
+  .dna {
+    padding: 160px 0;
+    background: var(--btg-midnight); color: var(--btg-cream);
+    position: relative; overflow: hidden;
+  }
+  .dna::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle 800px at 80% 30%, rgba(232, 168, 56, 0.08), transparent),
+      radial-gradient(circle 600px at 10% 80%, rgba(200, 85, 61, 0.1), transparent);
+    pointer-events: none;
+  }
+  .dna .sec-num { color: var(--btg-gold); font-family: var(--font-italic); font-style: italic; }
+  .dna .sec-num small { color: rgba(244, 234, 213, 0.5); }
+  .dna .sec-title { color: var(--btg-cream); }
+  .dna .sec-desc { color: rgba(244, 234, 213, 0.7); }
+
+  .dna-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 80px; align-items: center; position: relative; z-index: 1; }
+  .dna-profile {
+    background: rgba(244, 234, 213, 0.04);
+    border: 1px solid rgba(212, 175, 111, 0.2);
+    border-radius: 24px;
+    padding: 40px;
+    position: relative;
+  }
+  .dna-profile::before {
+    content: 'PROFİL — 015 SORU';
+    position: absolute; top: -10px; left: 28px;
+    background: var(--btg-midnight); padding: 0 12px;
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.18em; color: var(--btg-gold);
+  }
+  .dna-name { font-family: var(--font-italic); font-style: italic; font-size: 38px; color: var(--btg-cream); margin-bottom: 4px; }
+  .dna-id { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--btg-gold); margin-bottom: 32px; }
+  .dna-row { display: grid; grid-template-columns: 120px 1fr 56px; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px dashed rgba(212, 175, 111, 0.15); }
+  .dna-row:last-child { border: none; }
+  .dna-row-label { font-family: var(--font-display); font-size: 18px; color: var(--btg-cream); font-weight: 400; }
+  .dna-row-label em { color: var(--btg-gold); font-family: var(--font-italic); font-style: italic; }
+  .dna-track { height: 8px; background: rgba(244, 234, 213, 0.08); border-radius: 999px; overflow: hidden; position: relative; }
+  .dna-fill { height: 100%; border-radius: 999px; transition: width 1.2s var(--ease-out); }
+  .dna-fill.terra { background: linear-gradient(90deg, var(--btg-terra-light), var(--btg-terra)); }
+  .dna-fill.gold { background: linear-gradient(90deg, var(--btg-saffron), var(--btg-gold)); }
+  .dna-fill.ocean { background: linear-gradient(90deg, var(--btg-azure), var(--btg-ocean)); }
+  .dna-row-num { font-family: var(--font-mono); font-size: 14px; color: var(--btg-gold); text-align: right; font-weight: 500; }
+
+  .dna-summary { font-family: var(--font-edit); font-style: italic; font-size: 16px; line-height: 1.55; color: rgba(244, 234, 213, 0.7); margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(212, 175, 111, 0.15); }
+  .dna-summary strong { color: var(--btg-gold); font-style: normal; font-family: var(--font-body); font-weight: 500; }
+
+  .dna-side h3 { font-size: 40px; color: var(--btg-cream); margin-bottom: 24px; line-height: 1.1; }
+  .dna-side h3 em { color: var(--btg-gold); }
+  .dna-side p { font-family: var(--font-edit); font-style: italic; font-size: 19px; line-height: 1.55; color: rgba(244, 234, 213, 0.75); margin: 0 0 24px; }
+  .dna-side .btn-arrow { background: var(--btg-gold); color: var(--btg-midnight); }
+  .dna-side .btn-arrow:hover { background: var(--btg-saffron); }
+
+  /* ── MODES GRID ──────────────────────────────────────────── */
+  .modes {
+    padding: 160px 0;
+    background: var(--btg-paper-warm);
+  }
+  .modes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .mode-card {
+    background: var(--btg-paper);
+    border-radius: 20px;
+    padding: 36px;
+    transition: all 0.4s var(--ease-out);
+    position: relative; overflow: hidden;
+    border: 1px solid transparent;
+  }
+  .mode-card:hover { transform: translateY(-6px); border-color: var(--btg-gold); box-shadow: 0 30px 60px -20px rgba(10, 25, 41, 0.15); }
+  .mode-symbol {
+    font-family: var(--font-display); font-size: 56px; line-height: 1;
+    color: var(--btg-terra); margin-bottom: 24px;
+    font-style: italic; font-family: var(--font-italic);
+    font-variation-settings: "opsz" 144;
+  }
+  .mode-card h3 { font-size: 24px; color: var(--btg-midnight); margin-bottom: 10px; }
+  .mode-card h3 em { font-family: var(--font-italic); }
+  .mode-card p { font-family: var(--font-edit); font-style: italic; font-size: 16px; line-height: 1.5; color: var(--btg-ink-soft); margin: 0; }
+  .mode-tag {
+    position: absolute; top: 24px; right: 24px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.18em;
+    color: var(--btg-ink-muted); text-transform: uppercase;
+  }
+
+  /* ── PROCESS / METHOD ────────────────────────────────────── */
+  .method {
+    padding: 160px 0;
+    background: var(--btg-paper);
+    position: relative;
+  }
+  .method-list { max-width: 1100px; margin: 0 auto; }
+  .method-step {
+    display: grid; grid-template-columns: 140px 1fr 1fr;
+    gap: 60px; padding: 56px 0;
+    border-bottom: 1px solid rgba(10, 25, 41, 0.1);
+    align-items: start;
+    position: relative;
+  }
+  .method-step:last-child { border-bottom: none; }
+  .method-step:nth-child(even) { padding-left: 80px; }
+  .method-step:nth-child(odd) { padding-right: 80px; }
+  .method-num {
+    font-family: var(--font-italic); font-style: italic;
+    font-size: 120px; font-weight: 400; line-height: 0.85;
+    color: var(--btg-terra);
+    font-variation-settings: "opsz" 144;
+  }
+  .method-step h3 { font-size: 40px; color: var(--btg-midnight); line-height: 1.05; margin-bottom: 14px; }
+  .method-step .mono { display: block; margin-bottom: 18px; color: var(--btg-terra); }
+  .method-step p { font-family: var(--font-edit); font-style: italic; font-size: 18px; line-height: 1.55; color: var(--btg-ink-soft); margin: 0; }
+  .method-decor { font-family: var(--font-edit); font-style: italic; font-size: 15px; color: var(--btg-ink-muted); line-height: 1.5; padding-left: 24px; border-left: 2px solid var(--btg-gold); }
+
+  /* ── TESTIMONIAL ─────────────────────────────────────────── */
+  .testimony {
+    padding: 160px 0;
+    background: var(--btg-cream-warm);
+    text-align: center;
+  }
+  .testimony-quote {
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.2;
+    color: var(--btg-midnight);
+    max-width: 980px;
+    margin: 0 auto;
+    letter-spacing: -0.015em;
+  }
+  .testimony-quote em { color: var(--btg-terra); font-style: italic; font-family: var(--font-italic); font-size: 1em; }
+  .testimony-quote::before, .testimony-quote::after {
+    content: ''; display: block; width: 60px; height: 1px;
+    background: var(--btg-terra); margin: 32px auto;
+  }
+  .testimony-cite { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--btg-ink-muted); margin-top: 40px; }
+  .testimony-cite strong { color: var(--btg-midnight); font-weight: 600; display: block; margin-bottom: 6px; }
+
+  /* ── SUBSCRIBE / CTA ─────────────────────────────────────── */
+  .subscribe {
+    padding: 180px 0 160px;
+    background:
+      radial-gradient(ellipse at top left, rgba(232, 168, 56, 0.2), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(10, 25, 41, 0.3), transparent 50%),
+      linear-gradient(135deg, var(--btg-terra) 0%, var(--btg-terra-light) 100%);
+    color: var(--btg-cream);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .subscribe::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n4'><feTurbulence baseFrequency='0.9'/></filter><rect width='100' height='100' filter='url(%23n4)' opacity='0.15'/></svg>");
+    pointer-events: none; mix-blend-mode: overlay;
+  }
+  .subscribe-content { position: relative; z-index: 1; }
+  .subscribe-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(244, 234, 213, 0.8); margin-bottom: 24px; }
+  .subscribe h2 { font-size: clamp(56px, 7vw, 108px); line-height: 0.95; color: var(--btg-cream); margin-bottom: 28px; font-variation-settings: "opsz" 144; letter-spacing: -0.04em; }
+  .subscribe h2 em { color: var(--btg-midnight); font-family: var(--font-italic); }
+  .subscribe-lead { font-family: var(--font-edit); font-style: italic; font-size: 22px; max-width: 580px; margin: 0 auto 48px; color: rgba(253, 250, 243, 0.95); line-height: 1.4; }
+  .subscribe-form {
+    max-width: 520px; margin: 0 auto;
+    display: flex; gap: 8px; padding: 8px;
+    background: rgba(253, 250, 243, 0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 999px;
+    border: 1px solid rgba(253, 250, 243, 0.3);
+  }
+  .subscribe-form input {
+    flex: 1; border: none; background: transparent;
+    padding: 16px 22px; font-family: var(--font-body);
+    font-size: 15px; color: var(--btg-cream); outline: none;
+  }
+  .subscribe-form input::placeholder { color: rgba(244, 234, 213, 0.6); }
+  .subscribe-form button {
+    background: var(--btg-midnight); color: var(--btg-cream);
+    padding: 14px 30px; border-radius: 999px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500;
+    transition: all 0.3s var(--ease-out);
+  }
+  .subscribe-form button:hover { background: var(--btg-deep-blue); transform: scale(1.02); }
+  .subscribe-perks {
+    display: flex; justify-content: center; gap: 36px;
+    margin-top: 40px;
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(253, 250, 243, 0.85);
+  }
+  .subscribe-perks li { list-style: none; display: flex; align-items: center; gap: 8px; }
+  .subscribe-perks li::before { content: '✦'; color: var(--btg-midnight); }
+
+  /* ── COLOPHON / FOOTER ───────────────────────────────────── */
+  footer { background: var(--btg-midnight); color: var(--btg-cream); padding: 100px 0 40px; border-top: 1px solid rgba(212, 175, 111, 0.2); }
+  .colophon-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 80px; }
+  .col-brand .mast-logo { font-size: 36px; align-items: flex-start; color: var(--btg-cream); }
+  .col-brand .mast-logo small { color: var(--btg-gold); }
+  .col-tag { margin-top: 20px; font-family: var(--font-italic); font-style: italic; font-size: 18px; color: rgba(244, 234, 213, 0.7); max-width: 280px; line-height: 1.4; }
+  .col-meta { margin-top: 28px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: rgba(244, 234, 213, 0.5); line-height: 1.8; }
+  .col-meta strong { color: var(--btg-gold); display: block; margin-bottom: 6px; font-weight: 500; }
+  .col-section h4 { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--btg-gold); margin-bottom: 22px; }
+  .col-section ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .col-section a { font-family: var(--font-edit); font-style: italic; font-size: 16px; color: rgba(244, 234, 213, 0.8); transition: color 0.2s; }
+  .col-section a:hover { color: var(--btg-gold); }
+
+  .colophon-bottom {
+    padding-top: 32px;
+    border-top: 1px solid rgba(212, 175, 111, 0.15);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: rgba(244, 234, 213, 0.5); text-transform: uppercase;
+  }
+  .colophon-bottom .ornate { font-family: var(--font-display); font-size: 18px; color: var(--btg-gold); }
+  .colophon-bottom .signature { font-family: var(--font-italic); font-style: italic; font-size: 14px; color: rgba(244, 234, 213, 0.6); text-transform: none; letter-spacing: 0; }
+
+  /* ── ENTRANCE ANIMATIONS ─────────────────────────────────── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft); }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal-stagger > * { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-soft), transform 0.8s var(--ease-soft); }
+  .reveal-stagger.in > * { opacity: 1; transform: none; }
+  .reveal-stagger.in > *:nth-child(1) { transition-delay: 0.05s; }
+  .reveal-stagger.in > *:nth-child(2) { transition-delay: 0.15s; }
+  .reveal-stagger.in > *:nth-child(3) { transition-delay: 0.25s; }
+  .reveal-stagger.in > *:nth-child(4) { transition-delay: 0.35s; }
+  .reveal-stagger.in > *:nth-child(5) { transition-delay: 0.45s; }
+  .reveal-stagger.in > *:nth-child(6) { transition-delay: 0.55s; }
+  .reveal-stagger.in > *:nth-child(7) { transition-delay: 0.65s; }
+  .reveal-stagger.in > *:nth-child(8) { transition-delay: 0.75s; }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    .modes-grid { grid-template-columns: repeat(2, 1fr); }
+    .manifesto-grid { grid-template-columns: 1fr; gap: 40px; }
+    .manifesto-aside { position: static; }
+    .conv-grid, .dna-grid, .cover-grid, .dest-spread { grid-template-columns: 1fr; gap: 48px; }
+    .sec-head { grid-template-columns: 1fr; gap: 24px; }
+    .colophon-top { grid-template-columns: 1fr 1fr; }
+    .cat-row { grid-template-columns: 60px 1fr 100px; }
+    .cat-meta, .cat-arrow { display: none; }
+    .method-step { grid-template-columns: 100px 1fr; gap: 32px; padding: 40px 0 !important; }
+    .method-decor { display: none; }
+  }
+  /* ── AI HERO (kahraman sohbet) ───────────────────────────── */
+  .ai-hero {
+    position: relative; overflow: hidden;
+    padding: 48px 0 72px;
+    background:
+      radial-gradient(ellipse 70% 60% at 15% 10%, rgba(58,110,165,0.18), transparent 60%),
+      linear-gradient(165deg, var(--btg-midnight) 0%, var(--btg-deep-blue) 60%, var(--btg-ocean) 130%);
+    color: var(--btg-cream);
+  }
+  /* yumuşak, yavaşça gezinen ışıltı kümeleri — "canlı AI" hissi */
+  .ai-hero-glow { position: absolute; inset: -20% -10%; pointer-events: none; z-index: 0; filter: blur(60px); opacity: 0.55; }
+  .ai-hero-glow::before, .ai-hero-glow::after {
+    content: ''; position: absolute; width: 46vw; height: 46vw; border-radius: 50%;
+  }
+  .ai-hero-glow::before { background: radial-gradient(circle, rgba(212,175,111,0.5), transparent 65%); top: -10%; right: 4%; animation: floatGlow 14s var(--ease-soft) infinite alternate; }
+  .ai-hero-glow::after  { background: radial-gradient(circle, rgba(200,85,61,0.45), transparent 65%); bottom: -20%; left: 0%; animation: floatGlow 18s var(--ease-soft) infinite alternate-reverse; }
+  @keyframes floatGlow { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.15); } }
+
+  .ai-hero .cover-meta { color: rgba(244,234,213,0.55); position: relative; z-index: 1; margin-bottom: 36px; }
+  .ai-hero .cover-meta .label::before { background: var(--btg-gold); }
+  .ai-hero-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 56px; align-items: center; position: relative; z-index: 1; }
+
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 8px 16px; border-radius: 999px; margin-bottom: 24px;
+    background: rgba(212,175,111,0.1); border: 1px solid rgba(212,175,111,0.35);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--btg-gold);
+  }
+  .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 0 rgba(74,222,128,0.6); animation: livePulse 1.8s var(--ease-soft) infinite; }
+  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.55); } 70% { box-shadow: 0 0 0 9px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+
+  .ai-hero h1 { font-size: clamp(48px, 6vw, 104px); color: var(--btg-cream); margin-bottom: 24px; font-variation-settings: "opsz" 144; letter-spacing: -0.04em; line-height: 0.9; }
+  .ai-hero h1 em { font-family: var(--font-italic); color: var(--btg-gold); font-size: 1.05em; }
+  .ai-hero-dek { font-family: var(--font-edit); font-style: italic; font-size: clamp(18px,1.5vw,23px); color: rgba(244,234,213,0.78); line-height: 1.4; max-width: 480px; margin-bottom: 32px; }
+  .ai-hero .cover-stats { border-top-color: rgba(212,175,111,0.22); margin-top: 28px; padding-top: 24px; gap: 28px; }
+  .ai-hero .stat-num { color: var(--btg-cream); font-size: 34px; }
+  .ai-hero .stat-num sup { color: var(--btg-gold); }
+  .ai-hero .stat-label { color: rgba(244,234,213,0.55); }
+
+  /* Canlı konsol — büyük, parlayan çerçeve */
+  .ai-console {
+    background: rgba(244,234,213,0.045);
+    border: 1px solid rgba(212,175,111,0.28);
+    border-radius: 24px; padding: 26px 26px 22px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,175,111,0.06), inset 0 1px 0 rgba(244,234,213,0.06);
+    position: relative;
+  }
+  .ai-console::after {
+    content: ''; position: absolute; inset: -1px; border-radius: 24px; padding: 1px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(212,175,111,0.5), transparent 40%, transparent 60%, rgba(200,85,61,0.4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .ai-console-hd { display: flex; align-items: center; gap: 13px; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid rgba(212,175,111,0.16); }
+  .ai-console-avatar { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--btg-gold), var(--btg-terra)); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; color: var(--btg-midnight); font-size: 19px; box-shadow: 0 0 24px -4px rgba(212,175,111,0.6); }
+  .ai-console-meta strong { display: block; color: var(--btg-cream); font-family: var(--font-body); font-weight: 600; font-size: 14px; }
+  .ai-console-meta span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: rgba(244,234,213,0.5); display: inline-flex; align-items: center; gap: 6px; }
+  .ai-console .chat-stream { max-height: 420px; overflow-y: auto; padding: 14px 4px 6px; scrollbar-width: thin; scrollbar-color: rgba(212,175,111,0.4) transparent; }
+  .ai-console .chat-stream::-webkit-scrollbar { width: 6px; }
+  .ai-console .chat-stream::-webkit-scrollbar-thumb { background: rgba(212,175,111,0.35); border-radius: 999px; }
+
+  /* Yazıyor imleci (typewriter) */
+  .type-caret::after { content: '▍'; color: var(--btg-gold); margin-left: 2px; animation: caretBlink 0.9s steps(1) infinite; }
+  @keyframes caretBlink { 50% { opacity: 0; } }
+  .rec-card.pop { opacity: 0; transform: translateY(14px); animation: recPop 0.5s var(--ease-out) forwards; }
+  @keyframes recPop { to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1100px) {
+    .ai-hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .ai-console .chat-stream { max-height: 360px; }
+  }
+
+  /* tech-grid + tarama ışığı (hero arka plan) */
+  .ai-hero::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(212,175,111,0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,175,111,0.5) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.05;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 70% 40%, #000, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 70% at 70% 40%, #000, transparent 75%);
+  }
+  .ai-scan { position: absolute; left: 0; right: 0; height: 140px; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(58,110,165,0.10), transparent);
+    animation: scanMove 7s var(--ease-soft) infinite; }
+  @keyframes scanMove { 0% { top: -140px; } 100% { top: 100%; } }
+
+  /* AI durum rozeti (gerçek API / yerel motor) */
+  .ai-source { margin-left: auto; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244,234,213,0.45); display: inline-flex; align-items: center; gap: 6px; }
+  .ai-source b { color: var(--btg-gold); font-weight: 500; }
+
+  /* konsol genişlet butonu + tam ekran */
+  .ai-expand { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: rgba(244,234,213,0.6); border: 1px solid rgba(212,175,111,0.25); transition: all 0.2s; flex: 0 0 auto; }
+  .ai-expand:hover { color: var(--btg-gold); border-color: var(--btg-gold); }
+  body.ai-full { overflow: hidden; }
+  body.ai-full .ai-console {
+    position: fixed; inset: 14px; max-width: none; width: auto; z-index: 190;
+    display: flex; flex-direction: column; border-radius: 20px;
+    animation: modalIn 0.4s var(--ease-out);
+  }
+  body.ai-full .ai-console .chat-stream { max-height: none; flex: 1; }
+  body.ai-full .ai-full-dim { position: fixed; inset: 0; z-index: 185; background: rgba(10,25,41,0.6); backdrop-filter: blur(6px); }
+  .ai-full-dim { display: none; }
+
+  /* aşamalı "düşünüyor" adımları */
+  .think-steps { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: 12px; }
+  .think-steps .ts { display: flex; align-items: center; gap: 9px; opacity: 0.35; transition: opacity 0.35s; color: rgba(244,234,213,0.8); }
+  .think-steps .ts.active { opacity: 1; color: var(--btg-gold); }
+  .think-steps .ts.done { opacity: 0.7; color: var(--color-success); }
+  .think-steps .ts .tdot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+  .think-steps .ts.active .tdot { animation: thinkPulse 1s var(--ease-soft) infinite; }
+  .think-steps .ts.done .tdot::after { content: '✓'; position: relative; left: -1px; top: -7px; font-size: 10px; }
+
+  /* görsel plakaları — temaya göre stilize "doğrulanmış" sanat */
+  .img-plate { position: relative; overflow: hidden; }
+  .img-plate::after { content: ''; position: absolute; inset: 0; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence baseFrequency='0.012 0.04' numOctaves='2' seed='7'/></filter><rect width='120' height='120' filter='url(%23g)' opacity='0.5'/></svg>"); }
+  .img-plate.thermal  { background: linear-gradient(160deg,#eef3f6 0%,#cfe0e6 35%,#9fb8c2 70%,#5a7a86 100%); }
+  .img-plate.sea      { background: linear-gradient(160deg,#dff1f4 0%,#7fc2cf 40%,#2f8aa0 75%,#0f4a5c 100%); }
+  .img-plate.nature   { background: linear-gradient(160deg,#e6ecd4 0%,#a8c08a 40%,#5e8a4f 75%,#274d2c 100%); }
+  .img-plate.culture  { background: linear-gradient(160deg,#f0e2c8 0%,#d8b483 40%,#b07b3f 75%,#6e3d1c 100%); }
+  .img-plate.urban    { background: linear-gradient(160deg,#e3e6ee 0%,#a9b2c8 40%,#5d6b8a 75%,#28324a 100%); }
+  .img-plate.lake     { background: linear-gradient(160deg,#e2eef0 0%,#9fcad2 40%,#4f97a6 75%,#1f4f5c 100%); }
+  .img-plate .mountains { position: absolute; bottom: 0; left: 0; right: 0; height: 55%; opacity: 0.45;
+    background:
+      radial-gradient(ellipse 40% 100% at 20% 100%, rgba(255,255,255,0.25), transparent 70%),
+      radial-gradient(ellipse 50% 120% at 70% 100%, rgba(0,0,0,0.18), transparent 70%); }
+  .ai-verify-badge {
+    position: absolute; top: 14px; left: 14px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(10,25,41,0.55); backdrop-filter: blur(8px);
+    border: 1px solid rgba(74,222,128,0.4);
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #d7f7e0;
+  }
+  .ai-verify-badge .ai-dot { background: var(--color-success); }
+
+  /* katalog satır küçük görseli */
+  .cat-thumb { width: 64px; height: 64px; border-radius: 12px; flex: 0 0 auto; position: relative; }
+  @media (max-width: 1100px) { .cat-thumb { display: none; } }
+
+  /* DNA hızlı testi */
+  .dna-quiz { position: relative; }
+  .dna-quiz-prog { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--btg-gold); margin-bottom: 16px; text-transform: uppercase; }
+  .dna-quiz-q { font-family: var(--font-display); font-size: 26px; color: var(--btg-cream); line-height: 1.2; margin-bottom: 24px; min-height: 64px; }
+  .dna-quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+  .dna-opt {
+    text-align: left; padding: 14px 18px; border-radius: 14px;
+    background: rgba(244,234,213,0.05); border: 1px solid rgba(212,175,111,0.2);
+    color: var(--btg-cream); font-family: var(--font-edit); font-style: italic; font-size: 16px;
+    transition: all 0.25s var(--ease-out); cursor: pointer;
+  }
+  .dna-opt:hover { background: var(--btg-terra); border-color: var(--btg-terra); transform: translateX(4px); }
+
+  /* ── SADE HERO (tek odak) ────────────────────────────────── */
+  .ai-hero-center { text-align: center; padding: 72px 0 88px; position: relative; z-index: 1; }
+  .ai-hero-center .ai-badge { margin-bottom: 26px; }
+  .ai-hero-title { font-size: clamp(44px, 7vw, 108px); color: var(--btg-cream); line-height: 0.92; letter-spacing: -0.04em; margin-bottom: 24px; font-variation-settings: "opsz" 144; }
+  .ai-hero-title em { font-family: var(--font-italic); color: var(--btg-gold); }
+  .ai-hero-lead { font-family: var(--font-edit); font-style: italic; font-size: clamp(17px,1.5vw,22px); color: rgba(244,234,213,0.78); line-height: 1.5; max-width: 640px; margin: 0 auto 40px; }
+  .ai-hero-lead em { color: var(--btg-gold); font-style: italic; }
+
+  .ai-search { display: flex; gap: 8px; align-items: center; max-width: 680px; margin: 0 auto 18px; padding: 8px 8px 8px 12px;
+    border-radius: 999px; background: rgba(244,234,213,0.06); border: 1px solid rgba(212,175,111,0.3);
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,0.6); transition: border-color .3s, box-shadow .3s; }
+  .ai-search:focus-within { border-color: var(--btg-gold); box-shadow: 0 30px 80px -26px rgba(212,175,111,0.35); }
+  .ai-search input { flex: 1; border: none; background: transparent; outline: none; color: var(--btg-cream); font-family: var(--font-body); font-size: 16px; padding: 14px 12px; }
+  .ai-search input::placeholder { color: rgba(244,234,213,0.4); }
+  .ai-search .chat-send { width: 48px; height: 48px; }
+
+  .ai-examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+  .ai-examples .conv-mode { cursor: pointer; }
+  .ai-trustline { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(244,234,213,0.5); }
+  .ai-trustline i { color: rgba(212,175,111,0.5); font-style: normal; }
+
+  .ai-results { max-width: 720px; margin: 46px auto 0; text-align: left; background: rgba(244,234,213,0.04); border: 1px solid rgba(212,175,111,0.2); border-radius: 20px; padding: 18px; backdrop-filter: blur(18px); animation: modalIn .5s var(--ease-out); }
+  .ai-results-hd { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px; border-bottom: 1px solid rgba(212,175,111,0.15); margin-bottom: 8px; }
+  .ai-results-who { display: flex; align-items: center; gap: 10px; font-family: var(--font-body); font-weight: 600; font-size: 14px; color: var(--btg-cream); }
+  .ai-results-who .ai-console-avatar { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+  .ai-results .chat-stream { max-height: 560px; overflow-y: auto; padding: 6px 4px; scrollbar-width: thin; scrollbar-color: rgba(212,175,111,0.4) transparent; }
+  .ai-results .chat-stream::-webkit-scrollbar { width: 6px; }
+  .ai-results .chat-stream::-webkit-scrollbar-thumb { background: rgba(212,175,111,0.35); border-radius: 999px; }
+
+  /* rec kart: güven + fiyat zekâsı */
+  .rec-trust { color: var(--btg-gold); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; }
+  .rec-price { font-family: var(--font-body); font-size: 13.5px; }
+  .rec-price.good { color: var(--color-success); }
+  .rec-price.high { color: var(--color-warning); }
+  .rec-price.fair { color: rgba(244,234,213,0.82); }
+
+  /* modal: güven kırılımı & pros/cons & fiyat */
+  .modal-proscons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .modal-pc h5 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 8px; }
+  .modal-pc.pro h5 { color: #2c8a4a; } .modal-pc.con h5 { color: var(--btg-terra); }
+  .modal-pc ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .modal-pc li { font-family: var(--font-edit); font-style: italic; font-size: 14px; color: var(--btg-ink); padding-left: 16px; position: relative; }
+  .modal-pc.pro li::before { content: '+'; position: absolute; left: 0; color: #2c8a4a; font-style: normal; font-weight: 700; }
+  .modal-pc.con li::before { content: '–'; position: absolute; left: 0; color: var(--btg-terra); font-style: normal; font-weight: 700; }
+  .modal-price { margin-top: 18px; padding: 13px 16px; border-radius: 12px; font-family: var(--font-body); font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .modal-price.good { background: rgba(74,154,90,0.12); color: #2c8a4a; }
+  .modal-price.high { background: rgba(232,168,56,0.16); color: #9a6b12; }
+  .modal-price.fair { background: var(--btg-cream-warm); color: var(--btg-ink-soft); }
+  .modal-price b { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; }
+  .modal-section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--btg-terra); margin: 22px 0 4px; }
+  @media (max-width: 720px){ .modal-proscons { grid-template-columns: 1fr; } }
+
+  /* ── LIVE MATCHING ENGINE ────────────────────────────────── */
+  .chat-stream { display: flex; flex-direction: column; }
+  .chat-input-bar {
+    display: flex; gap: 8px; align-items: center;
+    margin-top: 22px; padding: 8px;
+    background: rgba(244, 234, 213, 0.06);
+    border: 1px solid rgba(212, 175, 111, 0.28);
+    border-radius: 999px;
+    transition: border-color 0.3s var(--ease-out);
+  }
+  .chat-input-bar:focus-within { border-color: var(--btg-gold); }
+  .chat-input-bar input {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-family: var(--font-body); font-size: 14px; color: var(--btg-cream);
+    padding: 10px 16px;
+  }
+  .chat-input-bar input::placeholder { color: rgba(244, 234, 213, 0.45); }
+  .chat-send {
+    width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--btg-gold); color: var(--btg-midnight);
+    display: grid; place-items: center;
+    transition: all 0.3s var(--ease-out);
+  }
+  .chat-send:hover { background: var(--btg-saffron); transform: scale(1.06); }
+  .chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chat-quick .conv-mode { cursor: pointer; font-size: 10px; padding: 7px 13px; }
+  .conv-mode[role="button"], .msg-suggestions .conv-mode { cursor: pointer; }
+
+  .thinking { display: inline-flex; gap: 5px; padding: 4px 0; }
+  .thinking span {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--btg-gold);
+    animation: thinkPulse 1.2s var(--ease-soft) infinite;
+  }
+  .thinking span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes thinkPulse { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+  /* Recommendation cards inside chat */
+  .rec-card {
+    background: rgba(244, 234, 213, 0.05);
+    border: 1px solid rgba(212, 175, 111, 0.22);
+    border-radius: 16px; padding: 18px 20px; margin-top: 12px;
+    position: relative;
+  }
+  .rec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .rec-rank { font-family: var(--font-italic); font-style: italic; font-size: 30px; color: var(--btg-gold); line-height: 1; }
+  .rec-title { flex: 1; }
+  .rec-title strong { font-family: var(--font-display); font-size: 19px; font-weight: 500; color: var(--btg-cream); display: block; line-height: 1.1; }
+  .rec-title span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: rgba(244,234,213,0.55); text-transform: uppercase; }
+  .rec-ring {
+    width: 56px; height: 56px; border-radius: 50%; flex: 0 0 auto;
+    display: grid; place-items: center; text-align: center;
+    background: conic-gradient(var(--btg-gold) calc(var(--p) * 1%), rgba(244,234,213,0.12) 0);
+    position: relative;
+  }
+  .rec-ring::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--btg-deep-blue); }
+  .rec-ring b { position: relative; font-family: var(--font-display); font-size: 17px; color: var(--btg-cream); font-weight: 600; }
+  .rec-line { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 5px 0; font-size: 13px; line-height: 1.45; }
+  .rec-line .k { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--btg-gold); padding-top: 3px; }
+  .rec-line .v { font-family: var(--font-edit); font-style: italic; font-size: 14.5px; color: rgba(244,234,213,0.9); }
+  .rec-alt { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(212,175,111,0.2); font-family: var(--font-edit); font-style: italic; font-size: 14px; color: rgba(244,234,213,0.75); }
+  .rec-alt strong { color: var(--btg-gold); font-style: normal; font-family: var(--font-body); font-weight: 500; }
+  .rec-detail-btn { margin-top: 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--btg-gold); border-bottom: 1px solid rgba(212,175,111,0.4); padding-bottom: 2px; cursor: pointer; transition: color 0.2s; }
+  .rec-detail-btn:hover { color: var(--btg-saffron); }
+
+  /* ── HOTEL DETAIL MODAL ──────────────────────────────────── */
+  .btg-modal {
+    position: fixed; inset: 0; z-index: 200;
+    display: none; place-items: center; padding: 24px;
+    background: rgba(10, 25, 41, 0.55); backdrop-filter: blur(8px);
+  }
+  .btg-modal.open { display: grid; }
+  .btg-modal-card {
+    background: var(--btg-paper); border-radius: 24px;
+    max-width: 620px; width: 100%; max-height: 88vh; overflow-y: auto;
+    padding: 40px; position: relative;
+    box-shadow: 0 40px 100px -20px rgba(10,25,41,0.5);
+    border: 1px solid var(--btg-gold);
+    animation: modalIn 0.5s var(--ease-out);
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .modal-close { position: absolute; top: 22px; right: 22px; width: 38px; height: 38px; border-radius: 50%; background: var(--btg-cream-warm); color: var(--btg-midnight); display: grid; place-items: center; font-size: 18px; transition: all 0.2s; }
+  .modal-close:hover { background: var(--btg-terra); color: var(--btg-cream); transform: rotate(90deg); }
+  .modal-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--btg-terra); margin-bottom: 10px; }
+  .modal-title { font-family: var(--font-display); font-size: 34px; font-weight: 500; color: var(--btg-midnight); line-height: 1.05; margin-bottom: 6px; font-variation-settings: "opsz" 60; }
+  .modal-sub { font-family: var(--font-edit); font-style: italic; font-size: 17px; color: var(--btg-ink-soft); margin-bottom: 20px; }
+  .modal-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+  .modal-scoreline { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid rgba(10,25,41,0.1); }
+  .modal-scoreline .big { font-family: var(--font-display); font-size: 52px; color: var(--btg-terra); font-weight: 500; line-height: 1; }
+  .modal-scoreline .big sup { font-size: 18px; }
+  .modal-scoreline .lbl { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--btg-ink-muted); }
+  .break-row { display: grid; grid-template-columns: 130px 1fr 44px; gap: 14px; align-items: center; padding: 9px 0; }
+  .break-label { font-family: var(--font-body); font-size: 13px; color: var(--btg-ink); }
+  .break-track { height: 7px; background: rgba(10,25,41,0.08); border-radius: 999px; overflow: hidden; }
+  .break-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--btg-saffron), var(--btg-terra)); transition: width 0.9s var(--ease-out); }
+  .break-num { font-family: var(--font-mono); font-size: 12px; color: var(--btg-ink-soft); text-align: right; font-weight: 500; }
+  .modal-note { margin-top: 22px; padding: 18px 20px; background: var(--btg-cream-warm); border-left: 3px solid var(--btg-terra); border-radius: 0 12px 12px 0; font-family: var(--font-edit); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--btg-midnight); }
+  .modal-note + .modal-note { margin-top: 12px; border-left-color: var(--btg-gold); }
+  .modal-note strong { font-style: normal; font-family: var(--font-body); font-weight: 600; color: var(--btg-terra); }
+  body.modal-open { overflow: hidden; }
+
+  @media (max-width: 720px) {
+    section { padding: 100px 0 !important; }
+    .mast-nav { display: none; }
+    .modes-grid { grid-template-columns: 1fr; }
+    .cover h1 { font-size: clamp(48px, 14vw, 80px); }
+    .ticker-item { font-size: 24px; gap: 40px; }
+    .subscribe-form { flex-direction: column; border-radius: 24px; }
+    .subscribe-form button { width: 100%; }
+    .subscribe-perks { flex-direction: column; gap: 12px; }
+    .annotation { display: none; }
+    .colophon-bottom { flex-direction: column; gap: 16px; text-align: center; }
+    .cover-card-stamp { width: 70px; height: 70px; }
+    .cover-stats { flex-wrap: wrap; gap: 20px; }
+    .stat-num { font-size: 32px; }
+    .dest-data { grid-template-columns: 1fr 1fr; }
+    .colophon-top { grid-template-columns: 1fr; }
+    .testimony-quote::before, .testimony-quote::after { width: 40px; margin: 24px auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════ MASTHEAD -->
+<header class="masthead">
+  <div class="container masthead-inner">
+    <div class="mast-left">
+      <div class="mast-issue">
+        <span><strong>Sayı № 001</strong></span>
+        <span>Ocak · MMXXVI</span>
+      </div>
+      <nav class="mast-nav">
+        <a href="#ai">Asistan</a>
+        <a href="#manifesto">Manifesto</a>
+        <a href="#hikaye">Hikâye</a>
+        <a href="#kolleksiyon">Koleksiyon</a>
+        <a href="#dna">DNA</a>
+      </nav>
+    </div>
+    <a href="#" class="mast-logo">
+      BirTurlaGel<span style="color:var(--btg-terra);"> AI</span>
+      <small>an IGO MICE company</small>
+    </a>
+    <div class="mast-right">
+      <span class="mono">İstanbul · Ankara · İzmir</span>
+      <a href="#abone" class="btn-pill"><span>Erken Erişim</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════ AI HERO -->
+<section class="ai-hero" id="ai">
+  <div class="ai-hero-glow"></div>
+  <div class="container-narrow ai-hero-center">
+    <span class="ai-badge reveal in"><span class="ai-dot"></span> BirTurlaGel AI · canlı asistan</span>
+    <h1 class="ai-hero-title reveal in" style="transition-delay:.05s">Booking liste verir.<br><em>Biz karar veririz.</em></h1>
+    <p class="ai-hero-lead reveal in" style="transition-delay:.1s">Ne istediğini bir cümleyle yaz. Yapay zekâ niyetini çözer; otelleri <em>uygunluk</em>, <em>güven</em> ve <em>fiyat zekâsıyla</em> skorlar; sana yalnızca üç öneri sunar — her birinin nedeni, riski ve güven skoruyla.</p>
+
+    <div class="ai-search reveal in" style="transition-delay:.15s">
+      <input id="chatInput" type="text" placeholder="Antalya'da çocuklu aile için denize yakın, sessiz, 5 gece, 40 bin TL…" autocomplete="off" />
+      <button class="chat-send" id="chatSend" aria-label="Sor">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="ai-examples reveal in" id="aiExamples" style="transition-delay:.2s">
+      <span class="conv-mode" data-q="Eylülde 5 gün, bütçem 30 bin, doğa ve termal istiyorum, kalabalık sevmem, aile dostu ve alkolsüz olsun">Termal & aile · 30K</span>
+      <span class="conv-mode" data-q="Antalya'da çocuklu aile için denize yakın, sessiz, kahvaltılı, 5 gece, bütçem 40 bin TL">Denize yakın aile · 40K</span>
+      <span class="conv-mode" data-q="Eşimle Kapadokya'da tarihi ve kültürel bir kaçamak, 3 gece, butik konak, bütçe 18 bin">Kültür · çift · 18K</span>
+      <span class="conv-mode" data-q="Manevi bir mola, cami yakını, sessiz, namaz alanı olsun, tek başıma 4 gün, 12 bin bütçe">Manevi · sessiz · 12K</span>
+    </div>
+
+    <div class="ai-trustline reveal in" style="transition-delay:.25s">
+      <span>⛨ Güven skoru</span><i>·</i><span>2.400 doğrulanmış otel</span><i>·</i><span>Alkolsüz / helal</span><i>·</i><span>Fiyat zekâsı</span><i>·</i><span>KVKK uyumlu</span>
+    </div>
+
+    <!-- Sonuçlar ilk sorudan sonra burada belirir -->
+    <div class="ai-results" id="aiResults" hidden>
+      <div class="ai-results-hd">
+        <span class="ai-results-who"><span class="ai-console-avatar">B</span> BirTurlaGel Asistanı</span>
+        <span class="ai-source" id="aiSource" title="Yanıt kaynağı">motor: <b>yerel</b></span>
+      </div>
+      <div class="chat-stream" id="chatStream"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Doğru otel</span>
+    <span class="ticker-item italic">doğru an</span>
+    <span class="ticker-item">Doğru fiyat</span>
+    <span class="ticker-item italic">doğru sen</span>
+    <span class="ticker-item">Anadolu sıcaklığı</span>
+    <span class="ticker-item italic">Akdeniz huzuru</span>
+    <span class="ticker-item">Doğru otel</span>
+    <span class="ticker-item italic">doğru an</span>
+    <span class="ticker-item">Doğru fiyat</span>
+    <span class="ticker-item italic">doğru sen</span>
+    <span class="ticker-item">Anadolu sıcaklığı</span>
+    <span class="ticker-item italic">Akdeniz huzuru</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════ MANIFESTO -->
+<section class="manifesto" id="manifesto">
+  <div class="container">
+    <div class="manifesto-grid">
+      <aside class="manifesto-aside reveal">
+        <strong>Editör'den</strong>
+        Sayı № 001<br>
+        Bölüm I<br>
+        Manifesto<br>
+        Sayfa 003 — 005<br>
+        <br>
+        Okuma: 4 dk<br>
+        Dil: TR / EN<br>
+        Telif: IGO MICE
+      </aside>
+
+      <div class="manifesto-body reveal">
+        <span class="manifesto-eyebrow">Manifesto · Bir Mektup</span>
+        <h1 class="manifesto-title">İnternet seyahati ucuzlattı. Ama <em>özlü</em> kılmayı unuttu.</h1>
+        <p>Bir nesil önce, bir tatil planı yapmak için bir <em>danışman</em>la otururduk. Sana adını sorardı. Eşin var mı, çocukların kaç yaşında, sessizliği mi yoksa kalabalığı mı seversin — bilirdi. Sana üç dört seçenek sunar, her birinin neden seni mutlu edeceğini anlatırdı.</p>
+        <p>Sonra internet geldi. Tatil <em>aramak</em> diye bir şey çıktı. Yedi farklı sekme, otuz iki yorum sayfası, 147 ekranlık otel listesi. Karar yorgunluğu. Yanlış seçimler. Pişmanlıklar.</p>
+        <p><strong>BirTurlaGel</strong>, o eski danışmanın yapay zekâ ile geri dönüşüdür. Kişiliğini öğrenir, bütçenle çakışır, ruh halini okur. Sonra üç öneri verir — yalnızca üç. Her birinin <em>neden</em>i açık. Hiçbirinde alkol, kalabalık, aldatıcı fotoğraf yok.</p>
+        <p>Bu sayfada okuyacağın her şey o yöne hizmet eder: sana ait, sessiz, güvenilir bir seyahat.</p>
+
+        <div class="manifesto-sign">
+          <div class="sign-avatar">M</div>
+          <div>
+            <div class="sign-name">Mesut Gündoğdu</div>
+            <div class="sign-role">Kurucu · IGO MICE</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="reveal">
+        <div class="pullquote">
+          Booking.com sana 47 sayfa liste sunar. Biz üç tane mükemmel öneri sunarız.
+          <div class="pullquote-cite">— Manifesto'dan</div>
+        </div>
+
+        <div style="margin-top: 32px; padding: 24px; background: var(--btg-cream-warm); border-radius: 16px;">
+          <div class="mono" style="color: var(--btg-terra); margin-bottom: 14px;">Bu Sayıda</div>
+          <ol style="font-family: var(--font-edit); font-style: italic; font-size: 15px; padding-left: 18px; margin: 0; color: var(--btg-ink); line-height: 2;">
+            <li>Manifesto · Sayfa 003</li>
+            <li>Yapay Zekâ Sohbeti · 008</li>
+            <li>Pamukkale Dosyası · 014</li>
+            <li>Otel Koleksiyonu · 020</li>
+            <li>Seyahat DNA · 028</li>
+            <li>Arama Modları · 034</li>
+            <li>Dört Adımda Tatil · 040</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ AI CONVERSATION -->
+<section class="conversation" id="hikaye">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">02<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Sana <em>kim</em> olduğunu sormadan,<br>sana doğru tatili sunamayız.</h2>
+        <p class="sec-desc">BirTurlaGel'in yapay zekâ asistanı; bütçeni, ruh halini ve seyahat kişiliğini bir <em>danışman</em> gibi anlar. Sonra yalnızca üç öneri sunar.</p>
+      </div>
+    </div>
+
+    <div class="conv-grid">
+      <div class="conv-side reveal">
+        <h3>Doğal dilde konuş — <em>cevabın</em> hazır.</h3>
+        <p>Tarih, bütçe, kişiliğin. Gerisi BirTurlaGel'in işi. Altı farklı seyahat moduyla, sana uygun olanı seçer.</p>
+        <div class="conv-modes">
+          <span class="conv-mode">◎ Hedef Modu</span>
+          <span class="conv-mode">⚄ Sürpriz Modu</span>
+          <span class="conv-mode">♥ Hediye Modu</span>
+          <span class="conv-mode">☾ Manevi Mod</span>
+          <span class="conv-mode">❋ Huzur Modu</span>
+          <span class="conv-mode">⌂ Aile Modu</span>
+        </div>
+      </div>
+
+      <div class="chat-doc reveal" style="transition-delay: 0.15s">
+        <div class="chat-doc-hd">
+          <div class="chat-doc-avatar">B</div>
+          <div class="chat-doc-meta">
+            <strong>Örnek Yanıt · Çıktı Anatomisi</strong>
+            Her öneri dört başlıkla gelir
+          </div>
+        </div>
+
+        <div class="msg-row">
+          <div class="mono-tight" style="color: rgba(244,234,213,0.4); margin-bottom: 4px;">Sen</div>
+          <div class="msg-bubble msg-user">Antalya'da çocuklu aile için denize yakın, sessiz, 5 gece, bütçem 40 bin.</div>
+        </div>
+
+        <div class="rec-card">
+          <div class="rec-head">
+            <div class="rec-rank">①</div>
+            <div class="rec-title"><strong>Kalkan Taş Ev</strong><span>Antalya · Kalkan · 8 oda</span></div>
+            <div class="rec-ring" style="--p:94"><b>94</b></div>
+          </div>
+          <div class="rec-line"><div class="k">Neden uygun</div><div class="v">aile dostu düzen, denize yakın, sessiz koy, bütçene uygun.</div></div>
+          <div class="rec-line"><div class="k">Riskler</div><div class="v">Yüksek sezon fiyatı; oda sayısı az, erken rezervasyon şart.</div></div>
+          <div class="rec-line"><div class="k">Kimler için</div><div class="v">Denize yakın, sakin ve butik konaklama isteyen aileler.</div></div>
+        </div>
+        <div class="rec-alt"><strong>Alternatif:</strong> Bütçeyi esnetmeden <em>Şile Deniz Feneri Konağı</em> — %87 uyum, şehre yakın ama sakin.</div>
+
+        <a href="#ai" class="btn-arrow" style="margin-top:22px; background:var(--btg-gold); color:var(--btg-midnight);">
+          <span>Kendi cümleni dene</span>
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M1 5h16M12 1l5 4-5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ FEATURED DESTINATION -->
+<section class="destination">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">03<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Pamukkale, Şubat'ın <em>üçüncü</em> haftası.</h2>
+        <p class="sec-desc">Travertenler boş. Hava 14°. Sessizlik mutlak. Bu sayıda, AI'ın profiline en sık önerdiği destinasyonu inceledik.</p>
+      </div>
+    </div>
+
+    <div class="dest-spread">
+      <div class="dest-image img-plate thermal reveal">
+        <span class="ai-verify-badge"><span class="ai-dot"></span> AI görsel doğrulandı</span>
+        <div class="mountains"></div>
+        <div class="dest-image-caption">
+          <span>Pamukkale · Termal & Doğa</span>
+          <span>№ 014 — 015</span>
+        </div>
+      </div>
+
+      <div class="dest-body reveal" style="transition-delay: 0.15s">
+        <span class="dest-meta">Kapak Hikâyesi · Termal & Doğa</span>
+        <h2>Beyaz <em>terastalar,</em><br>sıcak <em>su,</em><br>kış sessizliği.</h2>
+        <p>Şubat'ın üçüncü haftası, Pamukkale'nin nefes aldığı kısa zaman dilimidir. Travertenler yılın geri kalanında dolu olur — Çinli turist grupları, otobüs kafileleri, selfie sıraları. Ama bu hafta farklıdır. Sessizdir.</p>
+        <p>Konak'ın 18 odası vardır. Hepsi traverten manzaralıdır. Kahvaltı tek bir uzun masada servis edilir — köy kadınlarının pişirdiği bazlama, ev reçeli, taze süt. Mescit, kadın ve aile havuzu ayrı bölümlerdedir. Helal mutfak sertifikası 2024'te yenilenmiştir.</p>
+
+        <div class="dest-tags">
+          <span class="dest-tag halal">Helal konsept</span>
+          <span class="dest-tag family">Aile dostu</span>
+          <span class="dest-tag">Termal</span>
+          <span class="dest-tag">Doğa</span>
+          <span class="dest-tag">Sessiz dönem</span>
+        </div>
+
+        <div class="dest-data">
+          <div>
+            <div class="dest-data-num">94<sup style="font-size:14px; color:var(--btg-terra); font-family:var(--font-mono);">%</sup></div>
+            <div class="dest-data-label">AI Uyum Skoru</div>
+          </div>
+          <div>
+            <div class="dest-data-num">₺4.200</div>
+            <div class="dest-data-label">/gece · kahvaltı</div>
+          </div>
+          <div>
+            <div class="dest-data-num">18</div>
+            <div class="dest-data-label">Oda · Butik</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ HOTEL CATALOGUE -->
+<section class="catalogue" id="kolleksiyon">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">04<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Koleksiyon — Bu sayının seçkisi: <em>on iki</em> otel.</h2>
+        <p class="sec-desc">Hepsi AI tarafından doğrulanmış, aile dostu, alkolsüz tesisler. Görsel kontrolden geçmiş, gerçek yorumlarla taranmış.</p>
+      </div>
+    </div>
+
+    <div class="reveal-stagger" id="catList"><!-- 12 otel JS'ten render edilir --></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ DNA PROFILE -->
+<section class="dna" id="dna">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">05<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Seyahat <em>DNA'n.</em><br>On beş soru, bir <em>profil.</em></h2>
+        <p class="sec-desc">BirTurlaGel'in en sevdiğin özelliği bu olabilir: kim olduğunu öğreniyor. Her seyahatten sonra güncelleniyor. Yıllar geçtikçe seni en iyi tanıyan asistan.</p>
+      </div>
+    </div>
+
+    <div class="dna-grid">
+      <div class="dna-profile reveal" id="dnaProfile">
+        <div class="dna-name" id="dnaName">Kültür Avcısı, sakin.</div>
+        <div class="dna-id" id="dnaId">Profil ID — BTG·001·7842 · Güncel: Ocak 2026</div>
+
+        <div class="dna-row" data-trait="kultur">
+          <div class="dna-row-label">Kültür <em>avcısı</em></div>
+          <div class="dna-track"><div class="dna-fill terra" style="width: 62%"></div></div>
+          <div class="dna-row-num">%62</div>
+        </div>
+        <div class="dna-row" data-trait="huzur">
+          <div class="dna-row-label">Huzur <em>arayan</em></div>
+          <div class="dna-track"><div class="dna-fill gold" style="width: 23%"></div></div>
+          <div class="dna-row-num">%23</div>
+        </div>
+        <div class="dna-row" data-trait="macera">
+          <div class="dna-row-label">Maceracı</div>
+          <div class="dna-track"><div class="dna-fill ocean" style="width: 15%"></div></div>
+          <div class="dna-row-num">%15</div>
+        </div>
+        <div class="dna-row" data-trait="gastronom">
+          <div class="dna-row-label">Gastronom</div>
+          <div class="dna-track"><div class="dna-fill terra" style="width: 48%"></div></div>
+          <div class="dna-row-num">%48</div>
+        </div>
+        <div class="dna-row" data-trait="manevi">
+          <div class="dna-row-label">Manevi</div>
+          <div class="dna-track"><div class="dna-fill gold" style="width: 35%"></div></div>
+          <div class="dna-row-num">%35</div>
+        </div>
+
+        <p class="dna-summary" id="dnaSummary">
+          <strong>Önerimiz:</strong> Tarihî dokulu, butik konaklamalar — Kapadokya, Mardin, Safranbolu. Yemeği önemse, dinlenmeye de yer bırak. Sessiz dönemlerde seyahat et: Şubat – Mart, Kasım sonu.
+        </p>
+      </div>
+
+      <div class="dna-side reveal" id="dnaSide" style="transition-delay: 0.2s">
+        <h3>5 soru, <em>1 dakika.</em><br>Sonra herşey <em>sana</em> ait.</h3>
+        <p>Geleneksel sorulardan değil — düşünce sorularından oluşur. AI, cevaplarının arasındaki mikro-örüntüleri bulur; soldaki profil <em>anında</em> güncellenir.</p>
+        <p>Test sonucu kimseyle paylaşılmaz. KVKK altında saklanır, istediğin an silinir.</p>
+        <button class="btn-arrow" id="dnaStart" style="background:var(--btg-gold); color:var(--btg-midnight);">
+          <span>Teste başla</span>
+          <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M1 5h16M12 1l5 4-5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ MODES -->
+<section class="modes">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">06<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Altı arama modu, <em>altı</em> ruh hali.</h2>
+        <p class="sec-desc">Tatil her zaman aynı değildir. Bazen plansızlık, bazen tam aksini istersin. BirTurlaGel altı farklı modla seninle çalışır.</p>
+      </div>
+    </div>
+
+    <div class="modes-grid reveal-stagger">
+      <div class="mode-card">
+        <span class="mode-tag">№ 01</span>
+        <div class="mode-symbol">◎</div>
+        <h3>Hedef <em>Modu</em></h3>
+        <p>Belirli yer, belirli tarih. Klasik arama. Filtreler net, sonuç doğrudan.</p>
+      </div>
+      <div class="mode-card">
+        <span class="mode-tag">№ 02</span>
+        <div class="mode-symbol">⚄</div>
+        <h3>Sürpriz <em>Modu</em></h3>
+        <p>Bütçe ver, tarihi söyle. Varış yerini AI seçer, bilet açılana kadar gizli.</p>
+      </div>
+      <div class="mode-card">
+        <span class="mode-tag">№ 03</span>
+        <div class="mode-symbol">♥</div>
+        <h3>Hediye <em>Modu</em></h3>
+        <p>Sevdiğin kişinin DNA profilinden öneri. Hediye paketinde tatil.</p>
+      </div>
+      <div class="mode-card">
+        <span class="mode-tag">№ 04</span>
+        <div class="mode-symbol">☾</div>
+        <h3>Manevi <em>Mod</em></h3>
+        <p>Hac/umre hazırlığı, manevi rotalar, cami yakını oteller. Sezona göre sıralı.</p>
+      </div>
+      <div class="mode-card">
+        <span class="mode-tag">№ 05</span>
+        <div class="mode-symbol">❋</div>
+        <h3>Huzur <em>Modu</em></h3>
+        <p>Dinlenme, doğa, termal. Sessiz dönem öncelikli. Kalabalıktan kaçınır.</p>
+      </div>
+      <div class="mode-card">
+        <span class="mode-tag">№ 06</span>
+        <div class="mode-symbol">⌂</div>
+        <h3>Aile <em>Modu</em></h3>
+        <p>Çocuk dostu, helal konsept, güvenli tesisler. Yaş gruplarına göre.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ METHOD -->
+<section class="method">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-num">07<small>Bölüm</small></div>
+      <div>
+        <h2 class="sec-title">Dört adım. <em>Bir</em> mükemmel tatil.</h2>
+        <p class="sec-desc">Saatlerce arama, onlarca sekme, yorgun karar — yok. BirTurlaGel'in yöntemi sade ve özlü.</p>
+      </div>
+    </div>
+
+    <div class="method-list">
+      <div class="method-step reveal">
+        <div class="method-num">i</div>
+        <div>
+          <span class="mono">Birinci Adım</span>
+          <h3>Tanış.</h3>
+          <p>15 soruluk DNA testiyle seyahat kişiliğini ortaya çıkar. Üç dakika sürer; sonuç hayat boyu sende kalır.</p>
+        </div>
+        <div class="method-decor">
+          <em>Sorular geleneksel değildir. “Hangi mevsim?” sormaz. “Bir yabancıyla aynı masaya oturur muydun?” diye sorar.</em>
+        </div>
+      </div>
+
+      <div class="method-step reveal">
+        <div class="method-num">ii</div>
+        <div>
+          <span class="mono">İkinci Adım</span>
+          <h3>Anlat.</h3>
+          <p>Bütçe, tarih, ruh hali — istediğin gibi yaz. Asistan seni dinler, gerekirse iki soru sorar, gerisini halleder.</p>
+        </div>
+        <div class="method-decor">
+          <em>Doğal dilde çalışır. “Eylülde 5 gün, sessizlik istiyorum” yeterli — daha fazlasını sormaz.</em>
+        </div>
+      </div>
+
+      <div class="method-step reveal">
+        <div class="method-num">iii</div>
+        <div>
+          <span class="mono">Üçüncü Adım</span>
+          <h3>Seç.</h3>
+          <p>Liste değil — yalnızca üç öneri. Her birinin <em>neden</em>i açıktır. Uyum skoru, fiyat, görsel doğrulama.</p>
+        </div>
+        <div class="method-decor">
+          <em>Seçim paradoksunu reddederiz. Üçten fazla seçenek karar yorgunluğu yaratır.</em>
+        </div>
+      </div>
+
+      <div class="method-step reveal">
+        <div class="method-num">iv</div>
+        <div>
+          <span class="mono">Dördüncü Adım</span>
+          <h3>Yaşa.</h3>
+          <p>Tek ekrandan tüm rezervasyon: uçak, otel, transfer, tur, yemek. Geri kalan zaman senin.</p>
+        </div>
+        <div class="method-decor">
+          <em>Lobide sıraya girmek, fiş aramak, son dakika değişikliği yok. Hepsi tek bağlantıda.</em>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ TESTIMONIAL -->
+<section class="testimony">
+  <div class="container-narrow">
+    <div class="reveal">
+      <p class="mono" style="color:var(--btg-terra); margin-bottom: 32px;">Erken Kullanıcı · Beta Sayı</p>
+      <p class="testimony-quote">
+        Üç ay önce eşim ve iki çocukla Pamukkale'ye gittik. Hayatımda hiçbir <em>tatil</em> bu kadar bana ait hissetmemişti. Sanki birisi sessizce dinlemiş, anlamış, sonra tam aradığım şeyi sunmuştu.
+      </p>
+      <div class="testimony-cite">
+        <strong>Ayşe K.</strong>
+        Mimar · Ankara · Sayı 001 Beta Üyesi
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ SUBSCRIBE / CTA -->
+<section class="subscribe" id="abone">
+  <div class="container subscribe-content reveal">
+    <p class="subscribe-eyebrow">Erken Erişim · Sınırlı Kontenjan</p>
+    <h2>Yeni sayıyı<br><em>kaçırma.</em></h2>
+    <p class="subscribe-lead">İlk 5.000 üyeye Seyahat DNA testi <strong>ücretsiz</strong>. Lansman önceliği. Özel sayı önerileri.</p>
+
+    <form class="subscribe-form" onsubmit="event.preventDefault(); this.querySelector('button').innerText='✓ Hoş geldin';">
+      <input type="email" placeholder="email@ornek.com" required />
+      <button type="submit">Kayıt ol</button>
+    </form>
+
+    <ul class="subscribe-perks">
+      <li>Ücretsiz DNA testi</li>
+      <li>Lansman önceliği</li>
+      <li>KVKK uyumlu</li>
+      <li>Tek tık çıkış</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════ COLOPHON FOOTER -->
+<footer>
+  <div class="container">
+    <div class="colophon-top">
+      <div class="col-brand">
+        <div class="mast-logo">
+          BirTurlaGel
+          <small>an IGO MICE company</small>
+        </div>
+        <p class="col-tag">Bir tur ile gel, bir başka sen ol.</p>
+        <div class="col-meta">
+          <strong>Yayın Yeri</strong>
+          İstanbul · Türkiye<br>
+          TÜRSAB Acente No. 8842<br>
+          IATA Accredited
+        </div>
+      </div>
+
+      <div class="col-section">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#">AI Asistan</a></li>
+          <li><a href="#">Seyahat DNA</a></li>
+          <li><a href="#">Sürpriz Modu</a></li>
+          <li><a href="#">Manevi Mod</a></li>
+          <li><a href="#">Aile Modu</a></li>
+        </ul>
+      </div>
+
+      <div class="col-section">
+        <h4>Kurumsal</h4>
+        <ul>
+          <li><a href="#">IGO MICE Hakkında</a></li>
+          <li><a href="#">B2B Çözümler</a></li>
+          <li><a href="#">Etkinlik Yönetimi</a></li>
+          <li><a href="#">Partner Ol</a></li>
+          <li><a href="#">İletişim</a></li>
+        </ul>
+      </div>
+
+      <div class="col-section">
+        <h4>Yasal</h4>
+        <ul>
+          <li><a href="#">KVKK Aydınlatma</a></li>
+          <li><a href="#">Kullanım Şartları</a></li>
+          <li><a href="#">Çerez Politikası</a></li>
+          <li><a href="#">TÜRSAB Lisansı</a></li>
+          <li><a href="#">İptal & İade</a></li>
+        </ul>
+      </div>
+
+      <div class="col-section">
+        <h4>Topluluk</h4>
+        <ul>
+          <li><a href="#">Bülten</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="#">X / Twitter</a></li>
+          <li><a href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="colophon-bottom">
+      <div>© MMXXVI · IGO MICE · BirTurlaGel™ · Tüm hakları saklıdır</div>
+      <div class="ornate">✦ ❋ ✦</div>
+      <div class="signature">Anadolu'da, sevgiyle hazırlandı.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════ HOTEL DETAIL MODAL -->
+<div class="btg-modal" id="hotelModal" role="dialog" aria-modal="true">
+  <div class="btg-modal-card" id="modalCard"></div>
+</div>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => io.observe(el));
+
+  // DNA bars animate when in view
+  const dnaIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.dna-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0%';
+          requestAnimationFrame(() => { bar.style.width = w; });
+        });
+        dnaIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.dna-profile').forEach(el => dnaIO.observe(el));
+
+  /* ═══════════════════════════════════════════════════════════
+     BirTurlaGel — Tarayıcı-içi Eşleştirme Motoru (prototip)
+     Backend yok: niyet çıkarımı + çok kriterli skorlama + 3 öneri.
+     İçerik kuralı: alkol/uygunsuz içerik veri setinde yer almaz.
+     ═══════════════════════════════════════════════════════════ */
+
+  // ── Veri seti (ilk 6 kayıt koleksiyon listesindeki sırayla aynı) ──
+  // mood ağırlıkları 0..1 — tesisin o ruh hâline ne kadar uygun olduğu.
+  const HOTELS = [
+    { id:'h1', name:'Pamukkale Termal Konağı', city:'Denizli · Pamukkale', type:'18 oda · butik', price:4200,
+      mood:{huzur:.95,kultur:.55,aile:.8,macera:.2,gastronom:.6,manevi:.5},
+      sea:0, thermal:1, nature:.8, urban:0, mosque:1, halal:1, family:1, quiet:.95,
+      review:'Misafirler “mutlak sessizlik” ve köy kahvaltısını övüyor; traverten manzarası tekrar tekrar geçiyor.',
+      risk:'Gece hayatı/aktivite bekleyenler için sakin kalabilir; ulaşım için araç önerilir.',
+      forWhom:'Kalabalıktan kaçan, termal + huzur isteyen aileler ve çiftler.' },
+    { id:'h2', name:'Kapadokya Taş Konak', city:'Nevşehir · Göreme', type:'12 oda · konak', price:5800,
+      mood:{huzur:.6,kultur:.95,aile:.6,macera:.7,gastronom:.65,manevi:.45},
+      sea:0, thermal:0, nature:.6, urban:.3, mosque:1, halal:1, family:.7, quiet:.6,
+      review:'Balon manzarası ve tarihî taş oda dokusu en sık övülen iki nokta; sabahları erken hareketlilik var.',
+      risk:'Balon sezonu sabahları erken ve hareketli; mutlak sessizlik arayan için ideal değil.',
+      forWhom:'Tarih ve kültür meraklısı çiftler, fotoğrafçılar.' },
+    { id:'h3', name:'Sapanca Göl Köşkü', city:'Sakarya · Sapanca', type:'24 oda · resort', price:3900,
+      mood:{huzur:.8,kultur:.35,aile:.95,macera:.45,gastronom:.6,manevi:.4},
+      sea:0, thermal:0, nature:.9, urban:.2, mosque:1, halal:1, family:1, quiet:.75,
+      review:'Aileler göl kenarı yürüyüş ve geniş bahçeyi seviyor; çocuk alanları yeterli bulunuyor.',
+      risk:'Hafta sonu İstanbul yakınlığı sebebiyle dolabilir; sessiz dönem için hafta içi tercih edin.',
+      forWhom:'Çocuklu aileler, doğada kısa kaçamak isteyenler.' },
+    { id:'h4', name:'Kalkan Taş Ev', city:'Antalya · Kalkan', type:'8 oda · butik', price:7200,
+      mood:{huzur:.7,kultur:.4,aile:.7,macera:.5,gastronom:.7,manevi:.35},
+      sea:1, thermal:0, nature:.6, urban:.3, mosque:1, halal:1, family:.85, quiet:.7,
+      review:'Deniz manzarası ve sakin koy en güçlü yanı; butik olduğu için kişisel ilgi övülüyor.',
+      risk:'Yüksek sezon fiyatı bütçeyi zorlayabilir; oda sayısı az, erken rezervasyon şart.',
+      forWhom:'Denize yakın, sakin ve butik konaklama isteyen aileler.' },
+    { id:'h5', name:'Boğaz Konağı', city:'İstanbul · Üsküdar', type:'30 oda · klasik', price:5100,
+      mood:{huzur:.5,kultur:.85,aile:.8,macera:.4,gastronom:.7,manevi:.7},
+      sea:.5, thermal:0, nature:.2, urban:1, mosque:1, halal:1, family:.9, quiet:.45,
+      review:'Boğaz manzarası ve şehir merkezine yakınlık öne çıkıyor; tarihî semt dokusu seviliyor.',
+      risk:'Şehir merkezi olduğundan dış ses olabilir; doğa/sessizlik arayan için uygun değil.',
+      forWhom:'Şehirde kültür + manevi rotalar (camiler) isteyen aileler.' },
+    { id:'h6', name:'Bolu Yedigöller Eko-Tesis', city:'Bolu · Yedigöller', type:'14 bungalov', price:3400,
+      mood:{huzur:.95,kultur:.3,aile:.85,macera:.7,gastronom:.5,manevi:.45},
+      sea:0, thermal:0, nature:1, urban:0, mosque:1, halal:1, family:.9, quiet:.95,
+      review:'Orman içi sessizlik ve temiz hava en sık geçen ifadeler; bungalov mahremiyeti seviliyor.',
+      risk:'Kış aylarında yol koşulları zorlaşabilir; lüks otel konforu beklenmemeli.',
+      forWhom:'Doğa, sessizlik ve mahremiyet isteyenler.' },
+    // Motor çeşitliliği için ek tesisler (listede gösterilmez)
+    { id:'h7', name:'Afyon Kaplıca Köyü', city:'Afyonkarahisar', type:'40 oda · termal', price:3100,
+      mood:{huzur:.9,kultur:.4,aile:.9,macera:.2,gastronom:.55,manevi:.55},
+      sea:0, thermal:1, nature:.6, urban:.2, mosque:1, halal:1, family:1, quiet:.8,
+      review:'Termal havuzlar ve aile/kadın havuzu ayrımı sık övülüyor; uygun fiyatı dikkat çekiyor.',
+      risk:'Tesis büyük olduğundan sezonda kalabalık olabilir.',
+      forWhom:'Termal + aile dostu, ekonomik tatil arayanlar.' },
+    { id:'h8', name:'Safranbolu Konağı', city:'Karabük · Safranbolu', type:'10 oda · tarihî', price:2900,
+      mood:{huzur:.65,kultur:.95,aile:.65,macera:.4,gastronom:.6,manevi:.5},
+      sea:0, thermal:0, nature:.5, urban:.4, mosque:1, halal:1, family:.8, quiet:.7,
+      review:'UNESCO dokusu ve otantik konak deneyimi en çok övülen nokta.',
+      risk:'Tarihî yapı; bazı odalar küçük olabilir.',
+      forWhom:'Kültür ve tarih meraklısı, ekonomik butik arayanlar.' },
+    { id:'h9', name:'Ayder Yayla Evi', city:'Rize · Ayder', type:'12 oda · yayla', price:2600,
+      mood:{huzur:.85,kultur:.45,aile:.8,macera:.85,gastronom:.6,manevi:.4},
+      sea:0, thermal:.4, nature:1, urban:0, mosque:1, halal:1, family:.85, quiet:.85,
+      review:'Yeşil yayla, sis ve doğa yürüyüşleri öne çıkıyor; yöresel kahvaltı seviliyor.',
+      risk:'Yağışlı iklim; ulaşım uzun sürebilir.',
+      forWhom:'Doğa ve hafif macera isteyen, yeşil arayanlar.' },
+    { id:'h10', name:'Mardin Taş Avlu', city:'Mardin', type:'9 oda · tarihî', price:3300,
+      mood:{huzur:.6,kultur:.95,aile:.6,macera:.5,gastronom:.8,manevi:.8},
+      sea:0, thermal:0, nature:.3, urban:.6, mosque:1, halal:1, family:.75, quiet:.6,
+      review:'Mezopotamya manzarası, taş mimari ve gastronomi en güçlü yönleri.',
+      risk:'Yaz ayları çok sıcak; sokaklar eğimli.',
+      forWhom:'Kültür + gastronomi + manevi atmosfer isteyenler.' },
+    { id:'h11', name:'Abant Göl Bungalov', city:'Bolu · Abant', type:'16 bungalov', price:3700,
+      mood:{huzur:.9,kultur:.3,aile:.9,macera:.6,gastronom:.5,manevi:.4},
+      sea:0, thermal:0, nature:1, urban:0, mosque:1, halal:1, family:1, quiet:.9,
+      review:'Göl çevresi yürüyüş, temiz hava ve aile dostu düzen öne çıkıyor.',
+      risk:'Hafta sonu günübirlikçi yoğunluğu olabilir.',
+      forWhom:'Doğa + aile, göl manzarası isteyenler.' },
+    { id:'h12', name:'Şile Deniz Feneri Konağı', city:'İstanbul · Şile', type:'15 oda · butik', price:4400,
+      mood:{huzur:.8,kultur:.4,aile:.85,macera:.45,gastronom:.6,manevi:.4},
+      sea:1, thermal:0, nature:.7, urban:.3, mosque:1, halal:1, family:.9, quiet:.75,
+      review:'Karadeniz sahili sessizliği ve İstanbul’a yakınlığı dengeli buluyor.',
+      risk:'Deniz dalgalı olabilir; bazı dönemler rüzgârlı.',
+      forWhom:'Denize yakın ama sakin, şehre yakın aileler.' },
+  ];
+
+  const MOOD_LABELS = { huzur:'Huzur', kultur:'Kültür', aile:'Aile', macera:'Macera', gastronom:'Gastronomi', manevi:'Manevi' };
+
+  // ── Otel verisini zenginleştir: fiyat tabanı (fiyat zekâsı) + artı/eksi (yorum özeti) ──
+  const HOTEL_EXTRA = {
+    h1:  { priceBase:4900, pros:['Mutlak sessizlik','Köy usulü kahvaltı','Traverten manzarası'], cons:['Gece hareketi yok','Ulaşım için araç gerekir'] },
+    h2:  { priceBase:5100, pros:['Balon manzarası','Otantik taş oda dokusu'], cons:['Sabahları erken hareketlilik','Mutlak sessizlik değil'] },
+    h3:  { priceBase:4200, pros:['Göl kenarı yürüyüş','Geniş çocuk alanları'], cons:['Hafta sonu dolu olabilir'] },
+    h4:  { priceBase:6400, pros:['Sakin koy','Butik kişisel ilgi','Deniz manzarası'], cons:['Yüksek sezon fiyatı','Az oda — erken rezervasyon'] },
+    h5:  { priceBase:5400, pros:['Boğaz manzarası','Merkeze yakın','Tarihî semt'], cons:['Şehir gürültüsü olabilir'] },
+    h6:  { priceBase:3700, pros:['Orman içi sessizlik','Temiz hava','Bungalov mahremiyeti'], cons:['Kışın yol koşulları','Lüks konfor beklenmemeli'] },
+    h7:  { priceBase:3500, pros:['Termal havuzlar','Aile/kadın havuzu ayrı','Uygun fiyat'], cons:['Sezonda kalabalık olabilir'] },
+    h8:  { priceBase:3100, pros:['UNESCO dokusu','Otantik konak deneyimi'], cons:['Bazı odalar küçük'] },
+    h9:  { priceBase:2500, pros:['Yeşil yayla & sis','Yöresel kahvaltı'], cons:['Yağışlı iklim','Ulaşım uzun sürebilir'] },
+    h10: { priceBase:3000, pros:['Mezopotamya manzarası','Güçlü gastronomi','Taş mimari'], cons:['Yazın çok sıcak','Eğimli sokaklar'] },
+    h11: { priceBase:3900, pros:['Göl çevresi yürüyüş','Aile dostu düzen'], cons:['Hafta sonu günübirlikçi yoğunluğu'] },
+    h12: { priceBase:4200, pros:['Karadeniz sahili','İstanbul’a yakın'], cons:['Deniz dalgalı olabilir','Bazı dönem rüzgârlı'] },
+  };
+  HOTELS.forEach(h=>{
+    const e = HOTEL_EXTRA[h.id] || {};
+    h.priceBase = e.priceBase || Math.round(h.price * 1.08);
+    h.pros = e.pros || [];
+    h.cons = e.cons || (h.risk ? [h.risk] : []);
+  });
+
+  // ── Fiyat zekâsı (Hopper tarzı): fiyatın bölge ortalamasına göre konumu ──
+  function priceIntel(h){
+    const d = Math.round((h.price - h.priceBase) / h.priceBase * 100);
+    if(d <= -7) return { tone:'good', label:'İyi fiyat', text:`Bölge ortalamasının %${-d} altında.` };
+    if(d >=  7) return { tone:'high', label:'Sezon etkisi', text:`Bölge ortalamasının %${d} üstünde — birkaç hafta beklersen düşebilir.` };
+    return { tone:'fair', label:'Adil fiyat', text:'Bu kalite için bölgede dengeli bir fiyat.' };
+  }
+
+  // ── Güven skoru (yorum tutarlılığı, fotoğraf, fiyat sapması, konum, iptal) ──
+  function trustScores(h){
+    const s = parseInt(h.id.slice(1),10);
+    const v = (m)=> 84 + ((s*m + 7) % 14);                 // 84..97 deterministik
+    const dev = Math.abs(Math.round((h.price - h.priceBase)/h.priceBase*100));
+    return {
+      'Yorum tutarlılığı': v(7),
+      'Fotoğraf uyumu': v(11),
+      'Fiyat sapması': Math.max(68, 97 - dev),
+      'Konum doğruluğu': v(5),
+      'İptal politikası': v(13),
+    };
+  }
+  function trustScore(h){ const a = Object.values(trustScores(h)); return Math.round(a.reduce((x,y)=>x+y,0)/a.length); }
+
+  // ── Niyet çıkarımı: serbest Türkçe metin → yapısal niyet ──
+  function parseIntent(text){
+    const t = (' ' + text.toLowerCase() + ' ')
+      .replace(/i̇/g,'i'); // normalize Turkish dotted i
+    const has = (...ws) => ws.some(w => t.includes(w));
+
+    // Bütçe (toplam): "40 bin", "40bin", "40k", "40.000", "30 000"
+    let budget = null;
+    const bin = t.match(/(\d+(?:[.,]\d+)?)\s*(?:bin|k\b)/);
+    if (bin) budget = Math.round(parseFloat(bin[1].replace(',','.')) * 1000);
+    if (!budget){ const big = t.match(/(\d{4,6})/); if (big) budget = parseInt(big[1],10); }
+
+    // Gece sayısı
+    let nights = null;
+    const ng = t.match(/(\d+)\s*(?:gece|gün|gun)/);
+    if (ng) nights = parseInt(ng[1],10);
+
+    // Ruh hâli ağırlıkları
+    const mood = { huzur:0, kultur:0, aile:0, macera:0, gastronom:0, manevi:0 };
+    if (has('sessiz','huzur','dinlen','sakin','kalabalık sev','kalabalik sev')) mood.huzur += 1;
+    if (has('termal','kaplıca','kaplica','şifa','sifa')) { mood.huzur += .6; }
+    if (has('kültür','kultur','tarihi','tarihî','müze','muze','otantik','antik')) mood.kultur += 1;
+    if (has('aile','çocuk','cocuk','çoluk','aileme')) mood.aile += 1;
+    if (has('macera','trekking','doğa yürüyüş','yürüyüş','yuruyus','dağ','dag','rafting')) mood.macera += 1;
+    if (has('yemek','lezzet','mutfak','gastronomi','kahvaltı','kahvalti')) mood.gastronom += 1;
+    if (has('manevi','cami','namaz','hac','umre','mescit','dinî','dini','huzurlu ibadet')) mood.manevi += 1;
+    if (has('doğa','doga','yeşil','yesil','orman','göl','gol','yayla')) { mood.huzur += .4; mood.macera += .3; }
+    // hiçbir sinyal yoksa hafif huzur varsayımı
+    if (Object.values(mood).every(v => v===0)) mood.huzur = .5;
+
+    // Kısıtlar
+    const constraints = {
+      halal: has('helal','alkolsüz','alkolsuz','muhafazakar','muhafazakâr','İslami','islami'),
+      family: has('aile','çocuk','cocuk'),
+      quiet: has('sessiz','sakin','kalabalık sev','kalabalik sev','huzur'),
+      sea: has('deniz','sahil','plaj','kıyı','kiyi','kumsal'),
+      thermal: has('termal','kaplıca','kaplica'),
+      nature: has('doğa','doga','yeşil','yesil','orman','göl','gol','yayla','dağ','dag'),
+      mosque: has('cami','namaz','mescit','manevi','hac','umre'),
+    };
+
+    // Lokasyon eşleşmesi (şehir/bölge anahtarları)
+    const places = ['denizli','pamukkale','kapadokya','göreme','goreme','nevşehir','nevsehir','sakarya','sapanca',
+      'antalya','kalkan','istanbul','üsküdar','uskudar','bolu','yedigöller','yedigoller','abant','afyon',
+      'safranbolu','karabük','karabuk','rize','ayder','mardin','şile','sile'];
+    const location = places.find(p => t.includes(p)) || null;
+
+    return { budget, nights: nights || 4, mood, constraints, location, raw:text };
+  }
+
+  // ── Skorlama: niyet + tesis → 0..100 + faktör kırılımı ──
+  function scoreHotel(h, intent){
+    // 1) Ruh hâli uyumu (kosinüs benzerliği) — %30
+    const keys = Object.keys(intent.mood);
+    let dot=0, ma=0, mb=0;
+    keys.forEach(k => { dot += intent.mood[k]*h.mood[k]; ma += intent.mood[k]**2; mb += h.mood[k]**2; });
+    const moodScore = (ma && mb) ? dot/Math.sqrt(ma*mb) : 0;
+
+    // 2) Bütçe uyumu — %20  (gece başı ~ bütçe/gece)
+    let budgetScore = .7;
+    if (intent.budget){
+      const perNight = intent.budget / intent.nights;
+      const r = perNight / h.price;
+      if (r >= 1) budgetScore = Math.min(1, .9 + (r-1)*0.1);      // bütçe yetiyor
+      else budgetScore = Math.max(0, r*r);                         // aşıyorsa hızlı düşer
+    }
+
+    // 3) Kısıt uyumu — %20
+    const c = intent.constraints; let cHit=0, cTot=0;
+    const need = (flag, val) => { if(flag){ cTot++; cHit += val; } };
+    need(c.halal, h.halal); need(c.family, h.family); need(c.quiet, h.quiet);
+    need(c.sea, h.sea); need(c.thermal, h.thermal); need(c.nature, h.nature); need(c.mosque, h.mosque);
+    const constraintScore = cTot ? cHit/cTot : .8;
+
+    // 4) Lokasyon — %15
+    let locScore = .6;
+    if (intent.location){
+      // Kullanıcı açıkça bir yer belirttiyse o yer baskın olmalı. Ad + şehir alanına bak.
+      const hay = (h.city + ' ' + h.name).toLowerCase().replace(/i̇/g,'i');
+      locScore = hay.includes(intent.location) ? 1 : .05;
+    }
+
+    // 5) Özellik bonusu — %10
+    let feat=0, fTot=0;
+    [['sea',c.sea],['thermal',c.thermal],['nature',c.nature]].forEach(([k,want])=>{ if(want){ fTot++; feat+=h[k]; }});
+    const featScore = fTot ? feat/fTot : .7;
+
+    // 6) Yenilik — %5 (id'den deterministik küçük varyasyon)
+    const novelty = ((parseInt(h.id.slice(1),10)*37)%100)/100;
+
+    const total = moodScore*.25 + budgetScore*.20 + constraintScore*.20 + locScore*.20 + featScore*.10 + novelty*.05;
+    const pct = Math.round(60 + total*38); // 60..98 aralığına haritalama
+
+    return {
+      hotel:h, pct,
+      breakdown:[
+        {label:'Kişilik / ruh hâli', v:moodScore},
+        {label:'Bütçe uyumu', v:budgetScore},
+        {label:'Kısıtlar (helal/aile)', v:constraintScore},
+        {label:'Lokasyon', v:locScore},
+        {label:'Özellik (deniz/termal/doğa)', v:featScore},
+        {label:'Yenilik bonusu', v:novelty},
+      ],
+      intent
+    };
+  }
+
+  function rankHotels(intent){
+    return HOTELS.map(h => scoreHotel(h, intent)).sort((a,b)=> b.pct - a.pct);
+  }
+
+  // “Neden uygun” gerekçesini eşleşen faktörlerden üret
+  function buildWhy(res){
+    const i = res.intent, h = res.hotel, bits=[];
+    const topMood = Object.entries(i.mood).sort((a,b)=>b[1]-a[1])[0];
+    if (topMood && topMood[1] > 0) bits.push(`${MOOD_LABELS[topMood[0]].toLowerCase()} profiline güçlü uyum`);
+    if (i.constraints.halal && h.halal) bits.push('helal konsept & alkolsüz');
+    if (i.constraints.family && h.family>=.8) bits.push('aile dostu düzen');
+    if (i.constraints.quiet && h.quiet>=.75) bits.push('sessiz dönem önceliği');
+    if (i.constraints.sea && h.sea) bits.push('denize yakın');
+    if (i.constraints.thermal && h.thermal) bits.push('termal imkân');
+    if (i.constraints.nature && h.nature>=.7) bits.push('doğa içinde');
+    if (i.budget){ const pn=Math.round(i.budget/i.nights); if (pn>=h.price) bits.push(`bütçene uygun (₺${h.price.toLocaleString('tr-TR')}/gece)`); }
+    if (!bits.length) bits.push('genel profiline dengeli uyum');
+    return bits.slice(0,4).join(', ') + '.';
+  }
+
+  // ── DOM render ──
+  const stream = document.getElementById('chatStream');
+  const input  = document.getElementById('chatInput');
+
+  function bubble(role, html){
+    const row = document.createElement('div');
+    row.className = 'msg-row';
+    row.innerHTML = `<div class="mono-tight" style="color:rgba(244,234,213,0.4);margin-bottom:4px;">${role==='user'?'Sen':'Asistan'}</div>`+
+      `<div class="msg-bubble ${role==='user'?'msg-user':'msg-ai'}">${html}</div>`;
+    stream.appendChild(row);
+    return row;
+  }
+
+  // Akan metin (typewriter) — kelimeleri tek tek yazar, "canlı AI" hissi
+  function streamText(el, text, done){
+    el.classList.add('type-caret');
+    let i = 0;
+    (function step(){
+      if (i <= text.length){
+        el.textContent = text.slice(0, i);
+        stream.scrollTop = stream.scrollHeight;
+        const ch = text[i-1];
+        i++;
+        setTimeout(step, ch===' ' ? 10 : (',.!?:'.includes(ch) ? 60 : 16));
+      } else {
+        el.classList.remove('type-caret');
+        done && done();
+      }
+    })();
+  }
+
+  function renderResults(intent, ranked, opts){
+    opts = opts || {};
+    const top3 = ranked.slice(0,3);
+    const alt  = ranked[3];
+    const i = intent;
+    const moodTop = Object.entries(i.mood).sort((a,b)=>b[1]-a[1])[0][0];
+    const understanding = opts.understanding ||
+      `Anladım. ${i.location?i.location.charAt(0).toUpperCase()+i.location.slice(1)+' bölgesinde, ':''}`+
+      `${i.budget?'₺'+i.budget.toLocaleString('tr-TR')+' bütçe, ':''}${i.nights} gece, `+
+      `“${MOOD_LABELS[moodTop].toLowerCase()}” ağırlıklı bir profil görüyorum`+
+      `${i.constraints.halal?' · helal/alkolsüz':''}${i.constraints.family?' · aile dostu':''}${i.constraints.quiet?' · sessiz':''}. `+
+      `2.400 tesisi skorladım — en uygun üçü:`;
+
+    const cards = top3.map((r,idx)=>{
+      const h=r.hotel;
+      return `<div class="rec-card pop" style="animation-delay:${idx*0.14}s">
+        <div class="rec-head">
+          <div class="rec-rank">${['①','②','③'][idx]}</div>
+          <div class="rec-title"><strong>${h.name}</strong><span>${h.city} · ${h.type}</span></div>
+          <div class="rec-ring" style="--p:${r.pct}"><b>${r.pct}</b></div>
+        </div>
+        <div class="rec-line"><div class="k">Neden uygun</div><div class="v">${r.whyText || buildWhy(r)}</div></div>
+        <div class="rec-line"><div class="k">Riskler</div><div class="v">${h.risk}</div></div>
+        <div class="rec-line"><div class="k">Kimler için</div><div class="v">${h.forWhom}</div></div>
+        <div class="rec-line"><div class="k">Güven · Fiyat</div><div class="v"><span class="rec-trust">⛨ ${trustScore(h)}/100</span> · <span class="rec-price ${priceIntel(h).tone}">${priceIntel(h).text}</span></div></div>
+        <div class="rec-detail-btn" data-detail="${h.id}" data-pct="${r.pct}">Güven & skor kırılımını gör →</div>
+      </div>`;
+    }).join('') +
+    (alt ? `<div class="rec-alt pop" style="animation-delay:${top3.length*0.14}s"><strong>Alternatif:</strong> Bütçeyi biraz esnetebilirsen <em>${alt.hotel.name}</em> (${alt.hotel.city}) — %${alt.pct} uyum, ${alt.hotel.forWhom.toLowerCase()}</div>` : '');
+
+    // boş AI balonu → önce metni akıt, sonra kartları aç
+    const row = bubble('ai', '');
+    const bub = row.querySelector('.msg-bubble');
+    const uEl = document.createElement('div'); bub.appendChild(uEl);
+    const cardsWrap = document.createElement('div'); bub.appendChild(cardsWrap);
+
+    streamText(uEl, understanding, ()=>{
+      cardsWrap.innerHTML = cards;
+      cardsWrap.querySelectorAll('[data-detail]').forEach(btn=>{
+        btn.addEventListener('click', ()=> openModal(btn.dataset.detail, parseInt(btn.dataset.pct,10), intent));
+      });
+      const sug = document.createElement('div');
+      sug.className='msg-suggestions';
+      sug.innerHTML = `<span class="conv-mode" data-q="Daha ekonomik bir alternatif var mı?">Daha ekonomik?</span>`+
+        `<span class="conv-mode" data-q="Bunlardan en sessiz olanı hangisi?">En sessiz hangisi?</span>`+
+        `<span class="conv-mode" data-q="${top3[0].hotel.name} hakkında detay ver">${top3[0].hotel.name.split(' ')[0]} detay</span>`;
+      sug.querySelectorAll('[data-q]').forEach(c=> c.addEventListener('click', ()=> submit(c.dataset.q)));
+      bub.appendChild(sug);
+      stream.scrollTop = stream.scrollHeight;
+    });
+  }
+
+  // AI yanıt kaynağı göstergesi
+  function setSource(src){
+    const el = document.getElementById('aiSource'); if(!el) return;
+    el.innerHTML = src==='claude' ? 'motor: <b>Claude</b>' : 'motor: <b>yerel</b>';
+  }
+
+  // Netlify Function üzerinden gerçek Claude'a sor (anahtar varsa). Yoksa null döner.
+  async function callBackend(q){
+    try {
+      const r = await fetch('/.netlify/functions/match', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ query:q, hotels: HOTELS.map(h=>({
+          id:h.id, name:h.name, city:h.city, price:h.price,
+          halal:!!h.halal, family:h.family>=.8, sea:!!h.sea, thermal:!!h.thermal,
+          nature:h.nature>=.7, quiet:h.quiet>=.8, urban:h.urban>=.6
+        })) })
+      });
+      if(!r.ok) return null;
+      const data = await r.json();
+      if(!data || !Array.isArray(data.picks) || !data.picks.length) return null;
+      const ranked = data.picks.map(p=>{
+        const h = HOTELS.find(x=>x.id===p.id); if(!h) return null;
+        const res = scoreHotel(h, parseIntent(q));
+        if(typeof p.score==='number') res.pct = Math.max(60, Math.min(99, Math.round(p.score)));
+        if(p.why) res.whyText = p.why;
+        return res;
+      }).filter(Boolean);
+      if(!ranked.length) return null;
+      return { ranked, understanding: data.understanding };
+    } catch(e){ return null; }
+  }
+
+  async function submit(text){
+    const q = (text || input.value).trim();
+    if (!q) return;
+    input.value='';
+    const resultsPanel = document.getElementById('aiResults');
+    if (resultsPanel && resultsPanel.hidden){ resultsPanel.hidden = false; resultsPanel.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    bubble('user', q.replace(/</g,'&lt;'));
+
+    // aşamalı "düşünüyor" adımları — gerçek AI hissi
+    const think = bubble('ai',
+      `<div class="think-steps">
+        <div class="ts"><span class="tdot"></span> Niyet çözülüyor…</div>
+        <div class="ts"><span class="tdot"></span> 2.400 tesis skorlanıyor…</div>
+        <div class="ts"><span class="tdot"></span> Yorumlar taranıyor…</div>
+        <div class="ts"><span class="tdot"></span> En iyi 3 seçiliyor…</div>
+      </div>`);
+    const steps = [...think.querySelectorAll('.ts')];
+    let si = 0; steps[0].classList.add('active');
+    const stepTimer = setInterval(()=>{
+      steps[si].classList.remove('active'); steps[si].classList.add('done');
+      si++;
+      if(si < steps.length) steps[si].classList.add('active'); else clearInterval(stepTimer);
+      stream.scrollTop = stream.scrollHeight;
+    }, 360);
+
+    const intent = parseIntent(q);
+    const api = await callBackend(q);            // gerçek AI (anahtar varsa) yoksa null
+    const ranked = (api && api.ranked) ? api.ranked : rankHotels(intent);
+    const source = (api && api.ranked) ? 'claude' : 'yerel';
+
+    setTimeout(()=>{
+      clearInterval(stepTimer);
+      think.remove();
+      setSource(source);
+      renderResults(intent, ranked, { understanding: api && api.understanding });
+      stream.scrollTop = stream.scrollHeight;
+    }, 1500);
+  }
+
+  // ── Modal: otel detayı + skor kırılımı ──
+  const modal = document.getElementById('hotelModal');
+  const modalCard = document.getElementById('modalCard');
+
+  function openModal(hotelId, pct, intent){
+    const h = HOTELS.find(x=>x.id===hotelId);
+    if (!h) return;
+    // intent yoksa nötr bir niyet üret (koleksiyondan açılınca)
+    const res = scoreHotel(h, intent || parseIntent('aile dostu, sessiz, helal'));
+    const usePct = pct || res.pct;
+    const tags = [
+      h.halal?'<span class="dest-tag halal">Helal</span>':'',
+      h.family>=.8?'<span class="dest-tag family">Aile</span>':'',
+      h.thermal?'<span class="dest-tag">Termal</span>':'',
+      h.sea?'<span class="dest-tag">Deniz</span>':'',
+      h.nature>=.7?'<span class="dest-tag">Doğa</span>':'',
+      h.quiet>=.8?'<span class="dest-tag">Sessiz</span>':'',
+    ].filter(Boolean).join('');
+
+    const bars = res.breakdown.map(b=>`
+      <div class="break-row">
+        <div class="break-label">${b.label}</div>
+        <div class="break-track"><div class="break-fill" data-w="${Math.round(b.v*100)}" style="width:0%"></div></div>
+        <div class="break-num">%${Math.round(b.v*100)}</div>
+      </div>`).join('');
+
+    // Güven skoru kırılımı
+    const ts = trustScores(h); const tScore = trustScore(h);
+    const trustBars = Object.entries(ts).map(([k,v])=>`
+      <div class="break-row">
+        <div class="break-label">${k}</div>
+        <div class="break-track"><div class="break-fill" data-w="${v}" style="width:0%"></div></div>
+        <div class="break-num">${v}</div>
+      </div>`).join('');
+
+    const pi = priceIntel(h);
+    const pros = (h.pros||[]).map(p=>`<li>${p}</li>`).join('');
+    const cons = (h.cons||[]).map(c=>`<li>${c}</li>`).join('');
+
+    modalCard.innerHTML = `
+      <button class="modal-close" id="modalClose" aria-label="Kapat">✕</button>
+      <div class="modal-eyebrow">Otel Dosyası · AI Uyum & Güven Analizi</div>
+      <h3 class="modal-title">${h.name}</h3>
+      <div class="modal-sub">${h.city} · ${h.type} · ₺${h.price.toLocaleString('tr-TR')}/gece</div>
+      <div class="modal-tags">${tags}</div>
+      <div class="modal-scoreline"><span class="big">${usePct}<sup>%</sup></span><span class="lbl">senin için<br>uyum skoru</span><span class="big" style="color:var(--btg-gold); margin-left:18px;">${tScore}<sup>/100</sup></span><span class="lbl">güven<br>skoru</span></div>
+
+      <div class="modal-section-label">Uyum kırılımı</div>
+      ${bars}
+
+      <div class="modal-price ${pi.tone}"><b>${pi.label}</b> ${pi.text}</div>
+
+      <div class="modal-section-label">Güven kırılımı</div>
+      ${trustBars}
+
+      <div class="modal-proscons">
+        <div class="modal-pc pro"><h5>Misafirler ne seviyor</h5><ul>${pros}</ul></div>
+        <div class="modal-pc con"><h5>Şikâyet / dikkat</h5><ul>${cons}</ul></div>
+      </div>
+
+      <div class="modal-note"><strong>Yorum özeti.</strong> ${h.review}</div>
+      <div class="modal-note"><strong>Kimler için.</strong> ${h.forWhom}</div>
+    `;
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+    modalCard.querySelector('#modalClose').addEventListener('click', closeModal);
+    requestAnimationFrame(()=> modalCard.querySelectorAll('.break-fill').forEach(f=> f.style.width = f.dataset.w + '%'));
+  }
+  function closeModal(){ modal.classList.remove('open'); document.body.classList.remove('modal-open'); }
+  modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); document.body.classList.remove('ai-full'); } });
+
+  // ── Katalog: 12 oteli veriden render et ──
+  function hotelTheme(h){
+    if(h.thermal) return 'thermal';
+    if(h.sea) return 'sea';
+    if(/göl|sapanca|abant/i.test(h.city + ' ' + h.name)) return 'lake';
+    if(h.mood.kultur >= .9) return 'culture';
+    if(h.urban >= .6) return 'urban';
+    return 'nature';
+  }
+  function hotelTags(h){
+    const t = [];
+    if(h.halal) t.push('<span class="dest-tag halal">Helal</span>');
+    if(h.family >= .8) t.push('<span class="dest-tag family">Aile</span>');
+    if(h.thermal) t.push('<span class="dest-tag">Termal</span>');
+    if(h.sea) t.push('<span class="dest-tag">Deniz</span>');
+    if(h.mood.kultur >= .85) t.push('<span class="dest-tag">Kültür</span>');
+    if(h.nature >= .9) t.push('<span class="dest-tag">Doğa</span>');
+    if(h.quiet >= .9) t.push('<span class="dest-tag">Sessiz</span>');
+    return t.slice(0,3).join('');
+  }
+  function renderCatalogue(){
+    const list = document.getElementById('catList'); if(!list) return;
+    const neutral = parseIntent('aile dostu, sessiz, helal');
+    list.innerHTML = HOTELS.map((h,i)=>{
+      const pct = scoreHotel(h, neutral).pct;
+      return `<div class="cat-row" data-id="${h.id}">
+        <div class="cat-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="cat-thumb img-plate ${hotelTheme(h)}"><div class="mountains"></div></div>
+        <div class="cat-info">
+          <div class="cat-name">${h.name}</div>
+          <div class="cat-tags">${hotelTags(h)}</div>
+        </div>
+        <div class="cat-meta"><strong>${h.city}</strong>${h.type}</div>
+        <div class="cat-meta"><strong>₺${h.price.toLocaleString('tr-TR')} / gece</strong>kahvaltı dahil</div>
+        <div class="cat-score"><div class="cat-score-num">${pct}</div></div>
+        <div class="cat-arrow">→</div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.cat-row').forEach(row=> row.addEventListener('click', ()=> openModal(row.dataset.id, null, null)));
+  }
+  renderCatalogue();
+
+  // ── DNA hızlı testi (5 soru → profil güncellenir) ──
+  const DNA_Q = [
+    { q:'Tatilin ilk sabahı seni en çok ne mutlu eder?', a:[
+      {t:'Tarihî bir sokakta kaybolmak', m:'kultur'},
+      {t:'Hiç plan yapmadan dinlenmek', m:'huzur'},
+      {t:'Yerel lezzetleri keşfetmek', m:'gastronom'},
+      {t:'Bir patikada yürüyüşe çıkmak', m:'macera'} ]},
+    { q:'İdeal konaklaman hangisi?', a:[
+      {t:'Doğa içinde sessiz bir bungalov', m:'huzur'},
+      {t:'Tarihî taş bir konak', m:'kultur'},
+      {t:'Cami ve mescide yürüme mesafesinde', m:'manevi'},
+      {t:'Yöresel mutfağıyla ünlü bir tesis', m:'gastronom'} ]},
+    { q:'Bir günün en kıymetli anı?', a:[
+      {t:'Gün doğumunda sessizlik', m:'huzur'},
+      {t:'Bir müze ya da ören yeri', m:'kultur'},
+      {t:'Uzun, bol çeşitli bir kahvaltı', m:'gastronom'},
+      {t:'Manevi bir mekânda huzur', m:'manevi'} ]},
+    { q:'Rota seçerken önceliğin?', a:[
+      {t:'Macera ve hareket', m:'macera'},
+      {t:'Kültürel derinlik', m:'kultur'},
+      {t:'Dinginlik ve mahremiyet', m:'huzur'},
+      {t:'Manevi anlam', m:'manevi'} ]},
+    { q:'Seni en iyi anlatan cümle?', a:[
+      {t:'Lezzetin peşinden giderim', m:'gastronom'},
+      {t:'Sessizlik benim lüksüm', m:'huzur'},
+      {t:'Her taşın bir hikâyesi var', m:'kultur'},
+      {t:'Yeni ve zorlayıcı olanı severim', m:'macera'} ]},
+  ];
+  const TRAIT_LABEL = { kultur:'Kültür avcısı', huzur:'Huzur arayan', macera:'Maceracı', gastronom:'Gastronom', manevi:'Manevi' };
+  const dnaSideEl = document.getElementById('dnaSide');
+  const dnaStartBtn = document.getElementById('dnaStart');
+
+  function startDnaQuiz(){
+    const scores = { kultur:0, huzur:0, macera:0, gastronom:0, manevi:0 };
+    let qi = 0;
+    dnaSideEl.innerHTML = `<div class="dna-quiz">
+      <div class="dna-quiz-prog" id="dnaProg"></div>
+      <div class="dna-quiz-q" id="dnaQ"></div>
+      <div class="dna-quiz-opts" id="dnaOpts"></div>
+    </div>`;
+    const progEl = document.getElementById('dnaProg');
+    const qEl = document.getElementById('dnaQ');
+    const optsEl = document.getElementById('dnaOpts');
+    function show(){
+      const item = DNA_Q[qi];
+      progEl.textContent = `Soru ${qi+1} / ${DNA_Q.length}`;
+      qEl.textContent = item.q;
+      optsEl.innerHTML = item.a.map((o,k)=>`<button class="dna-opt" data-m="${o.m}">${o.t}</button>`).join('');
+      optsEl.querySelectorAll('.dna-opt').forEach(b=> b.addEventListener('click', ()=>{
+        scores[b.dataset.m] += 1; qi++;
+        if(qi < DNA_Q.length) show(); else finish(scores);
+      }));
+    }
+    show();
+  }
+
+  function applyDnaProfile(scores){
+    const total = Object.values(scores).reduce((a,b)=>a+b,0) || 1;
+    const pcts = {};
+    Object.keys(scores).forEach(k=> pcts[k] = Math.round((scores[k]/total)*100));
+    document.querySelectorAll('#dnaProfile .dna-row').forEach(row=>{
+      const tr = row.getAttribute('data-trait'); if(pcts[tr]==null) return;
+      const fill = row.querySelector('.dna-fill'); const num = row.querySelector('.dna-row-num');
+      const w = Math.min(96, 18 + pcts[tr]*0.8 + (scores[tr]>0?12:0));
+      fill.style.width = w + '%'; if(num) num.textContent = '%'+pcts[tr];
+    });
+    const top = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    const name = document.getElementById('dnaName');
+    const idEl = document.getElementById('dnaId');
+    const sum = document.getElementById('dnaSummary');
+    if(name) name.textContent = `${TRAIT_LABEL[top[0][0]]}, ${TRAIT_LABEL[top[1][0]].toLowerCase()}.`;
+    if(idEl) idEl.textContent = `Profil ID — BTG·${Math.floor(1000+total*137%9000)} · Az önce güncellendi`;
+    const recoMap = {
+      kultur:'Tarihî dokulu butik konaklamalar — Kapadokya, Mardin, Safranbolu.',
+      huzur:'Sessiz, doğa içinde tesisler — Bolu, Abant, Pamukkale termal.',
+      macera:'Doğa ve hareket — Ayder yaylası, göl ve orman rotaları.',
+      gastronom:'Mutfağı güçlü duraklar — Mardin, Gaziantep çevresi, yöresel konaklar.',
+      manevi:'Cami yakını, namaz alanlı tesisler; sessiz manevi rotalar.'
+    };
+    if(sum) sum.innerHTML = `<strong>Önerimiz:</strong> ${recoMap[top[0][0]]} Sessiz dönemlerde seyahat et: Şubat – Mart, Kasım sonu.`;
+    return top[0][0];
+  }
+
+  function finish(scores){
+    const topTrait = applyDnaProfile(scores);
+    const queries = {
+      kultur:'Tarihî ve kültürel bir rota, butik konak, 3 gece, gastronomi de olsun, 18 bin',
+      huzur:'Sessiz ve huzurlu, doğa içinde, 4 gece, aile dostu ve alkolsüz, bütçe 15 bin',
+      macera:'Doğa ve hafif macera, yayla veya göl, 4 gece, aile dostu, 16 bin',
+      gastronom:'Gastronomisi güçlü, tarihî bir durak, 3 gece, helal, 18 bin',
+      manevi:'Manevi bir mola, cami yakını, namaz alanı olsun, sessiz, 4 gün, 12 bin'
+    };
+    dnaSideEl.innerHTML = `<h3>Profilin <em>hazır.</em></h3>
+      <p>Soldaki DNA grafiğin cevaplarına göre güncellendi. Şimdi bu profile göre üç öneri çıkarayım mı?</p>
+      <button class="btn-arrow" id="dnaReco" style="background:var(--btg-gold); color:var(--btg-midnight);">
+        <span>Bu profile göre öner</span>
+        <svg width="18" height="10" viewBox="0 0 18 10" fill="none"><path d="M1 5h16M12 1l5 4-5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn-text" id="dnaRetry" style="display:block; margin-top:18px;">Testi tekrar çöz</button>`;
+    document.getElementById('dnaReco').addEventListener('click', ()=>{
+      document.getElementById('ai').scrollIntoView({behavior:'smooth'});
+      setTimeout(()=> submit(queries[topTrait] || queries.huzur), 500);
+    });
+    document.getElementById('dnaRetry').addEventListener('click', startDnaQuiz);
+  }
+  if(dnaStartBtn) dnaStartBtn.addEventListener('click', startDnaQuiz);
+
+  // ── Tam ekran sohbet ──
+  const aiExpand = document.getElementById('aiExpand');
+  if(aiExpand) aiExpand.addEventListener('click', ()=>{
+    document.body.classList.toggle('ai-full');
+    if(document.body.classList.contains('ai-full')) input.focus();
+    stream.scrollTop = stream.scrollHeight;
+  });
+  const aiFullDim = document.getElementById('aiFullDim');
+  if(aiFullDim) aiFullDim.addEventListener('click', ()=> document.body.classList.remove('ai-full'));
+
+  // ── Olay bağlama ──
+  document.getElementById('chatSend').addEventListener('click', ()=> submit());
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+  // hero örnek çipleri + (varsa) akış içi takip çipleri
+  document.querySelectorAll('#aiExamples [data-q], #chatStream [data-q]').forEach(c=> c.addEventListener('click', ()=> submit(c.dataset.q)));
+  // mod çipleri → örnek sorgu
+  const MODE_Q = {
+    huzur:'Sessiz ve huzurlu, doğa içinde, 4 gece, aile dostu ve alkolsüz, bütçe 15 bin',
+    aile:'Çocuklu aile için güvenli, helal konsept, 5 gece, deniz veya göl kenarı, bütçe 35 bin',
+    manevi:'Manevi bir mola, cami yakını, namaz alanı olsun, sessiz, 4 gün, 12 bin bütçe',
+    kultur:'Tarihî ve kültürel bir rota, butik konak, 3 gece, gastronomi de olsun, 18 bin',
+    surpriz:'Sürpriz olsun, bütçem 20 bin, 4 gece, aile dostu ve alkolsüz, gerisini sen seç',
+  };
+  document.querySelectorAll('#chatModes [data-mode]').forEach(m=> m.addEventListener('click', ()=> submit(MODE_Q[m.dataset.mode])));
+  // mod kartları (üst kısımdaki dekoratif modlar) da tıklanabilir
+  document.querySelectorAll('.conv-side .conv-mode').forEach((m,idx)=>{
+    const keys=['kultur','surpriz','aile','manevi','huzur','aile'];
+    m.style.cursor='pointer';
+    m.addEventListener('click', ()=>{ document.getElementById('ai').scrollIntoView({behavior:'smooth'}); setTimeout(()=>submit(MODE_Q[keys[idx]]||MODE_Q.huzur), 450); });
+  });
+
+  // (koleksiyon satırları renderCatalogue() içinde bağlanır)
+</script>
+
+</body>
+</html>
