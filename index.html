@@ -783,7 +783,7 @@
   }
   /* Güneş — ufukta nefes alan disk */
   .ai-hero-glow {
-    position: absolute; left: 50%; bottom: 170px; width: 360px; height: 360px;
+    position: absolute; left: 50%; bottom: 96px; width: 380px; height: 380px;
     transform: translateX(-50%); border-radius: 50%; z-index: 0; pointer-events: none;
     background: radial-gradient(circle,
       rgba(255,241,206,0.95) 0%, rgba(247,208,138,0.85) 15%,
@@ -950,13 +950,23 @@
   .ai-hero-lead { font-family: var(--font-edit); font-style: italic; font-size: clamp(17px,1.5vw,22px); color: rgba(244,234,213,0.78); line-height: 1.5; max-width: 640px; margin: 0 auto 40px; }
   .ai-hero-lead em { color: var(--btg-gold); font-style: italic; }
 
-  .ai-search { display: flex; gap: 8px; align-items: center; max-width: 680px; margin: 0 auto 18px; padding: 8px 8px 8px 12px;
-    border-radius: 999px; background: rgba(244,234,213,0.06); border: 1px solid rgba(212,175,111,0.3);
-    box-shadow: 0 30px 70px -30px rgba(0,0,0,0.6); transition: border-color .3s, box-shadow .3s; }
-  .ai-search:focus-within { border-color: var(--btg-gold); box-shadow: 0 30px 80px -26px rgba(212,175,111,0.35); }
-  .ai-search input { flex: 1; border: none; background: transparent; outline: none; color: var(--btg-cream); font-family: var(--font-body); font-size: 16px; padding: 14px 12px; }
-  .ai-search input::placeholder { color: rgba(244,234,213,0.4); }
-  .ai-search .chat-send { width: 48px; height: 48px; }
+  /* arama ipucu etiketi */
+  .ai-search-cue { display: flex; gap: 9px; justify-content: center; align-items: center; margin-bottom: 14px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(255,240,214,0.92); text-shadow: 0 1px 12px rgba(10,25,41,0.55); }
+  .ai-search-cue b { color: var(--btg-cream); font-weight: 600; }
+
+  /* NET, OPAK, ÖN PLANDA arama alanı */
+  .ai-search { display: flex; gap: 10px; align-items: center; max-width: 660px; margin: 0 auto 16px; padding: 9px 9px 9px 18px;
+    border-radius: 18px; background: var(--btg-paper); border: 1px solid rgba(255,255,255,0.5);
+    box-shadow: 0 30px 70px -18px rgba(10,25,41,0.62), 0 0 0 8px rgba(255,255,255,0.06), 0 2px 0 rgba(255,255,255,0.6) inset;
+    transition: box-shadow .3s, transform .3s; }
+  .ai-search:focus-within { box-shadow: 0 36px 84px -16px rgba(200,85,61,0.5), 0 0 0 8px rgba(232,168,56,0.16), 0 2px 0 rgba(255,255,255,0.6) inset; transform: translateY(-2px); }
+  .ai-search-ico { flex: 0 0 auto; color: var(--btg-terra); display: grid; place-items: center; }
+  .ai-search input { flex: 1; border: none; background: transparent; outline: none; color: var(--btg-ink); font-family: var(--font-body); font-size: 16.5px; padding: 16px 4px; }
+  .ai-search input::placeholder { color: var(--btg-ink-muted); opacity: 1; }
+  .ai-search .chat-send { width: 52px; height: 52px; flex: 0 0 auto; background: var(--btg-terra); color: var(--btg-cream); }
+  .ai-search .chat-send:hover { background: var(--btg-terra-deep); transform: scale(1.05); }
 
   .ai-examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
   .ai-examples .conv-mode { cursor: pointer; }
@@ -1177,10 +1187,16 @@
     <h1 class="ai-hero-title reveal in" style="transition-delay:.05s">Booking liste verir.<br><em>Biz karar veririz.</em></h1>
     <p class="ai-hero-lead reveal in" style="transition-delay:.1s">Ne istediğini bir cümleyle yaz. Yapay zekâ niyetini çözer; otelleri <em>uygunluk</em>, <em>güven</em> ve <em>fiyat zekâsıyla</em> skorlar; sana yalnızca üç öneri sunar — her birinin nedeni, riski ve güven skoruyla.</p>
 
+    <div class="ai-search-cue reveal in" style="transition-delay:.12s">
+      <span>✦</span> İsteğini buraya yaz — <b>bütçe · tarih · ruh hâli</b>
+    </div>
     <div class="ai-search reveal in" style="transition-delay:.15s">
-      <input id="chatInput" type="text" placeholder="Antalya'da çocuklu aile için denize yakın, sessiz, 5 gece, 40 bin TL…" autocomplete="off" />
+      <span class="ai-search-ico" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5h16M4 12h16M4 19h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="19" cy="19" r="2.4" stroke="currentColor" stroke-width="1.8"/></svg>
+      </span>
+      <input id="chatInput" type="text" placeholder="Nasıl bir tatil istiyorsun? Bir cümleyle yaz…" autocomplete="off" />
       <button class="chat-send" id="chatSend" aria-label="Sor">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
 
@@ -2364,6 +2380,28 @@
   // ── Olay bağlama ──
   document.getElementById('chatSend').addEventListener('click', ()=> submit());
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+
+  // Yazıyor-placeholder: örnek istekleri tek tek yazıp siler → "buraya talep yazılır" sinyali
+  (function animatePlaceholder(){
+    const samples = [
+      "Antalya'da çocuklu aile için denize yakın, sessiz, 5 gece, 40 bin TL…",
+      "Eşimle Kapadokya'da tarihî bir kaçamak, 3 gece, 18 bin…",
+      "Manevi bir mola: cami yakını, sessiz, tek başıma 4 gün, 12 bin…",
+      "Doğa ve termal, kalabalık sevmem, aile dostu, alkolsüz, 30 bin…",
+    ];
+    let si = 0, ci = 0, dir = 1;
+    function tick(){
+      // kullanıcı yazıyor ya da odaktaysa: temiz kalsın
+      if (document.activeElement === input || input.value){ input.placeholder = ''; return setTimeout(tick, 500); }
+      const full = samples[si];
+      ci += dir;
+      input.placeholder = full.slice(0, ci) + '▍';
+      if (dir > 0 && ci >= full.length){ dir = -1; return setTimeout(tick, 1500); }
+      if (dir < 0 && ci <= 0){ dir = 1; si = (si + 1) % samples.length; return setTimeout(tick, 350); }
+      setTimeout(tick, dir > 0 ? 38 : 16);
+    }
+    setTimeout(tick, 900);
+  })();
   // hero örnek çipleri + (varsa) akış içi takip çipleri
   document.querySelectorAll('#aiExamples [data-q], #chatStream [data-q]').forEach(c=> c.addEventListener('click', ()=> submit(c.dataset.q)));
   // mod çipleri → örnek sorgu
